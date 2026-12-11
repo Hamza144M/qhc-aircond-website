@@ -311,7 +311,12 @@ def faq_schema(items):
 def head(title, desc, page, schemas):
     url = absu("" if page == "index.html" else page)
     canon = f'<link rel="canonical" href="{url}">' if SITE_URL else ""
-    preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset("job-outdoor-service")}" imagesizes="(min-width:1000px) 480px, 92vw" fetchpriority="high">\n' if page == "index.html" else "")
+    if page == "index.html":
+        preload = f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset("job-outdoor-service")}" imagesizes="(min-width:1000px) 480px, 92vw" fetchpriority="high">\n'
+    elif page in PAGE_PHOTOS:
+        preload = f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset(PAGE_PHOTOS[page][0])}" imagesizes="{PHERO_SIZES}" fetchpriority="high">\n'
+    else:
+        preload = ""
     ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schemas)
     return f"""<!doctype html>
 <html lang="en-MY">
@@ -405,13 +410,34 @@ def footer():
 </html>
 """
 
-def page_hero(title, sub, crumb, img="hero.svg", second=("contact.html#quote", "Get Free Quote")):
+def hero_fx():
+    flakes = "".join(f'<i style="--x:{x}%;--d:{d}s;--t:{t}s;--s:{sz}px"></i>' for x, d, t, sz in
+                     ((8, 0, 14, 10), (18, 3, 18, 7), (31, 6, 16, 12), (44, 1.5, 20, 8), (56, 8, 15, 11), (63, 4, 19, 6),
+                      (72, 10, 17, 9), (81, 2.5, 21, 13), (90, 7, 16, 7), (96, 5, 18, 10)))
+    airflow = "".join(f'<path d="M-40 {y} C 260 {y-60}, 520 {y+60}, 820 {y} S 1380 {y-50}, 1680 {y}" style="--o:{o}s"/>' for y, o in ((180, 0), (260, 1.2), (340, 2.4), (420, 3.6)))
+    return f'<div class="hero-fx" aria-hidden="true"><svg class="airflow" viewBox="0 0 1600 600" preserveAspectRatio="none">{airflow}</svg><div class="flakes">{flakes}</div></div>'
+
+PAGE_PHOTOS = {  # page -> (photo, alt) shown in the top banner
+ "about.html": ("job-outdoor-repair", "QHC technician repairing a Daikin outdoor aircond unit at a shoplot"),
+ "aircond-services.html": ("job-cassette-wash-pharmacy", "QHC technician doing a cassette aircond chemical wash in a pharmacy"),
+ "pricing.html": ("job-vacuum-pump", "Vacuum pump and pressure gauges during a Daikin aircond installation"),
+ "gallery.html": ("job-overhaul-3", "Aircond indoor unit fully stripped for a chemical overhaul"),
+ "reviews.html": ("job-outdoor-high-ladder", "QHC technician servicing a double-storey outdoor aircond unit"),
+ "faq.html": ("job-gauge-check", "Pressure gauges and clamp meter used to diagnose an aircond"),
+ "contact.html": ("job-cassette-store", "QHC technician servicing a ceiling cassette aircond in a retail store"),
+}
+PHERO_SIZES = "(min-width:960px) 460px, 92vw"
+
+def page_hero(title, sub, crumb, page, second=("contact.html#quote", "Get Free Quote")):
+    photo, alt = PAGE_PHOTOS[page]
     return f"""<section class="phero">
-<div class="hero-bg"><img src="assets/img/{img}" alt="" fetchpriority="high" width="1600" height="1000"></div>
-<div class="phero-in">
+{hero_fx()}
+<div class="phero-in"><div class="phero-copy">
 <ol class="crumbs"><li><a href="index.html">Home</a></li><li aria-current="page">{crumb}</li></ol>
 <h1>{title}</h1><p>{sub}</p>
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-glass" href="{second[0]}">{second[1]}</a></div>
+</div>
+<figure class="hero-photo phero-photo">{pic(photo, alt, PHERO_SIZES, lazy=False)}</figure>
 </div></section>"""
 
 # ------------------------------------------------------------------ sections
@@ -602,12 +628,8 @@ def sec_contact():
 # ------------------------------------------------------------------ pages
 def home():
     wash_from = PRICES["Chemical Wash"][0][1]; inst_from = PRICES["Installation"][0][1]
-    flakes = "".join(f'<i style="--x:{x}%;--d:{d}s;--t:{t}s;--s:{sz}px"></i>' for x, d, t, sz in
-                     ((8, 0, 14, 10), (18, 3, 18, 7), (31, 6, 16, 12), (44, 1.5, 20, 8), (56, 8, 15, 11), (63, 4, 19, 6),
-                      (72, 10, 17, 9), (81, 2.5, 21, 13), (90, 7, 16, 7), (96, 5, 18, 10)))
-    airflow = "".join(f'<path d="M-40 {y} C 260 {y-60}, 520 {y+60}, 820 {y} S 1380 {y-50}, 1680 {y}" style="--o:{o}s"/>' for y, o in ((180, 0), (260, 1.2), (340, 2.4), (420, 3.6)))
     hero = f"""<section class="hero">
-<div class="hero-fx" aria-hidden="true"><svg class="airflow" viewBox="0 0 1600 600" preserveAspectRatio="none">{airflow}</svg><div class="flakes">{flakes}</div></div>
+{hero_fx()}
 <div class="hero-in"><div class="hero-copy">
 <span class="pill"><span class="dot"></span>Same-day aircond service across KL &amp; Selangor</span>
 <h1>Aircond Service in <em>Kuala Lumpur &amp; Selangor</em></h1>
@@ -639,7 +661,7 @@ def about():
 <div class="fact glass"><b>2</b><span>States covered: KL &amp; Selangor</span></div>
 <div class="fact glass"><b>RM85</b><span>Chemical wash from</span></div></div>"""
     values = "".join(f'<li>{ic("checkc")}<span><b>{t}.</b> {d}</span></li>' for _, t, d in WHY[:6])
-    body = page_hero("A dedicated aircond team for KL &amp; Selangor", "QHC Aircond Services Enterprise keeps homes and businesses across Kuala Lumpur and Selangor cool, clean and comfortable.", "About Us")
+    body = page_hero("A dedicated aircond team for KL &amp; Selangor", "QHC Aircond Services Enterprise keeps homes and businesses across Kuala Lumpur and Selangor cool, clean and comfortable.", "About Us", "about.html")
     body += f"""<section class="band"><div class="wrap split">
 <div class="media rv">{pic("job-chemical-wash", "QHC technician doing an aircond chemical wash in a bedroom in Kuala Lumpur", "(min-width:900px) 45vw, 92vw")}</div>
 <div class="prose rv d1"><span class="kicker">{ic("id")} Who we are</span><h2>Air conditioning specialists, and nothing else</h2>
@@ -672,7 +694,7 @@ def aircond():
              ("money", "Power bill going up", "A dirty unit works harder for less."), ("power", "Unit trips or won't start", "PCB, capacitor or sensor fault.")]
     sg = "".join(f'<div class="sign glass rv">{ic(i)}<div><b>{t}</b><span>{d}</span></div></div>' for i, t, d in signs)
     jump = "".join(f'<a class="chip" href="#{s[0]}">{s[2]}</a>' for s in SERVICES)
-    body = page_hero("Aircond services in Kuala Lumpur &amp; Selangor", "Service, chemical wash, overhaul, installation, relocation, repair, gas top up and VRV/VRF maintenance for every major brand.", "Aircond Services", "installation.svg", ("pricing.html", "View Pricing"))
+    body = page_hero("Aircond services in Kuala Lumpur &amp; Selangor", "Service, chemical wash, overhaul, installation, relocation, repair, gas top up and VRV/VRF maintenance for every major brand.", "Aircond Services", "aircond-services.html", ("pricing.html", "View Pricing"))
     body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("fan")} Home &amp; residential</span><h2>Aircond service, repair &amp; installation</h2><p>Every job ends with a test run in front of you.</p></div>'
     body += f'<nav class="chips jump rv" aria-label="Jump to a service">{jump}</nav>'
     body += f'<div class="grid" style="gap:18px">{"".join(detail(s) for s in SVC_HOME)}</div></div></section>'
@@ -700,7 +722,7 @@ def pricing():
                        "Standard installation per unit, with a full test run. Materials and any extra work, such as longer piping, are confirmed in your quotation.", "Horsepower", "New units")
     others = "".join(f'<li><a href="aircond-services.html#{s[0]}">{ic(s[1])}<span>{s[2]}</span></a></li>' for s in SERVICES if not s[6])
     pfaq = [FAQ_HOME[0], FAQ_HOME[1], FAQ_MORE["Pricing & installation"][0], FAQ_MORE["Pricing & installation"][1]]
-    body = page_hero("Aircond service prices in KL &amp; Selangor", "Simple, upfront pricing. Chemical wash from RM85 and installation from RM195 per unit.", "Pricing", "after-wash.svg")
+    body = page_hero("Aircond service prices in KL &amp; Selangor", "Simple, upfront pricing. Chemical wash from RM85 and installation from RM195 per unit.", "Pricing", "pricing.html")
     body += f"""<section class="band soft"><div class="wrap">
 <div class="head center rv"><span class="kicker">{ic("tag")} Price list</span><h2>Clear prices, no surprises</h2><p>All prices are per unit, in Ringgit Malaysia. You confirm the final quotation before we start.</p></div>
 <div class="pgrid">{wash}{inst}</div>
@@ -720,7 +742,7 @@ def gallery():
     filters = [("all", "All work"), ("wash", "Chemical wash"), ("overhaul", "Chemical overhaul"), ("install", "Installation"), ("commercial", "Commercial / VRV"), ("done", "Completed work")]
     fb = "".join(f'<button class="chip" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{t}</button>' for k, t in filters)
     items = "".join(f'<figure class="gitem rv" data-cat="{cat}" role="button" tabindex="0">{badge(f)}{pic(f, t)}<figcaption>{t}<small>{c}</small></figcaption></figure>' for f, t, c, cat in GALLERY)
-    body = page_hero("Our aircond work, before and after", "Chemical wash results, installations, VRV/VRF systems and completed jobs from across the Klang Valley.", "Gallery", "after-wash.svg")
+    body = page_hero("Our aircond work, before and after", "Chemical wash results, installations, VRV/VRF systems and completed jobs from across the Klang Valley.", "Gallery", "gallery.html")
     body += f'<section class="band soft"><div class="wrap gal">{ba_slider()}<div class="gal-side rv d1"><span class="kicker">{ic("spark")} Chemical wash</span><h2 class="h3">Drag to see the difference</h2><p>Dirt and mould build up on the coil over months of use. A chemical wash removes it, restoring airflow and cooling. From RM85 per wall-mounted unit.</p><a class="btn btn-wa" href="{wa("Hi QHC, I would like to book a chemical wash.")}" target="_blank" rel="noopener" style="width:max-content">{ic("wa")}Book a chemical wash</a></div></div></section>'
     body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("install")} Projects</span><h2>Completed work</h2></div><div class="filters rv">{fb}</div><div class="gitems">{items}</div></div></section>'
     body += f'<div class="lb" role="dialog" aria-modal="true" aria-label="Photo viewer"><button aria-label="Close">{ic("x")}</button><figure><img src="" alt=""><figcaption></figcaption></figure></div>'
@@ -730,7 +752,7 @@ def gallery():
             body, [business_schema(), crumb_schema("gallery.html", "Gallery")])
 
 def reviews():
-    body = page_hero("Customer reviews", "What homes and businesses across Kuala Lumpur and Selangor say about QHC.", "Reviews")
+    body = page_hero("Customer reviews", "What homes and businesses across Kuala Lumpur and Selangor say about QHC.", "Reviews", "reviews.html")
     body += f"""<section class="band soft"><div class="wrap">
 <div class="rv-sum rv">{FB.replace('<svg', '<svg style="width:56px;height:56px"')}
 <div><div class="big" style="font-size:clamp(26px,3vw,34px)">Recommended on Facebook<small>{len(REVIEWS)} customers recommend QHC Aircond. Reviews are shown as written, with an English translation where needed.</small></div></div>
@@ -748,7 +770,7 @@ def faq():
     for cat, items in FAQ_MORE.items():
         all_items += items
         blocks += f'<h2 class="faq-cat">{cat}</h2><div class="acc">{acc(items, False)}</div>'
-    body = page_hero("Aircond service FAQ", "Prices, timing, warranty, VRV/VRF, brands and booking. Everything you need to know before you WhatsApp us.", "FAQ")
+    body = page_hero("Aircond service FAQ", "Prices, timing, warranty, VRV/VRF, brands and booking. Everything you need to know before you WhatsApp us.", "FAQ", "faq.html")
     body += f"""<section class="band"><div class="wrap faq-wrap">
 <div class="faq-aside rv"><div class="help"><b>Didn't find your answer?</b><p>Send us a WhatsApp with a photo of your unit. We usually reply within minutes during business hours.</p>
 <a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}Ask on WhatsApp</a><a class="btn btn-glass" href="tel:{PHONE_TEL}">{ic("phone")}{PHONE_DISPLAY}</a></div></div>
@@ -759,7 +781,7 @@ def faq():
             body, [business_schema(), crumb_schema("faq.html", "FAQ"), faq_schema(all_items)])
 
 def contact():
-    body = page_hero("Contact QHC Aircond", "WhatsApp is the fastest way to reach us. Free quotation for every aircond job in KL &amp; Selangor.", "Contact")
+    body = page_hero("Contact QHC Aircond", "WhatsApp is the fastest way to reach us. Free quotation for every aircond job in KL &amp; Selangor.", "Contact", "contact.html")
     body += f"""<section class="band soft"><div class="wrap">
 <div class="contact"><div class="rv">{contact_cards()}</div><div class="rv d1">{quote_form()}</div></div>
 {mapbox()}</div></section>"""

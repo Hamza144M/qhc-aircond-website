@@ -589,3 +589,13 @@ a.gbadge:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .fbi{display:inline-flex;flex:none}
 .ccard .ic.fbi{background:#E7F0FE}
 .ccard .ic.fbi svg{width:26px;height:26px}
+/* ---------- sub-page banner with photo ---------- */
+.phero::before{background:radial-gradient(60% 80% at 85% 20%,rgba(30,167,225,.26),transparent 70%),radial-gradient(40% 60% at 0% 100%,rgba(255,180,0,.1),transparent 70%)}
+.phero-in{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:center;padding-bottom:72px}
+.phero-copy{display:grid;gap:18px}
+.phero-copy>*{animation:rise .9s cubic-bezier(.16,.84,.3,1) both}
+.phero-copy>:nth-child(2){animation-delay:.12s}.phero-copy>:nth-child(3){animation-delay:.24s}.phero-copy>:nth-child(4){animation-delay:.36s}
+.phero-photo{aspect-ratio:4/3;max-height:400px;width:100%}
+.phero-photo img{object-position:50% 30%}
+.phero .airflow{top:10%;height:80%}
+@media(max-width:960px){.phero-in{grid-template-columns:1fr;padding-bottom:56px}.phero-photo{aspect-ratio:16/10;max-width:620px;max-height:none}}
