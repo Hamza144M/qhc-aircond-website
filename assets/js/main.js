@@ -1,14 +1,8 @@
-/* QHC site interactions: loader, nav, reveal, counters, sliders, map, gallery, form */
+/* QHC site interactions: nav, reveal, counters, sliders, map, gallery, form */
 (function () {
   var WA = "601121194462";
   var doc = document.documentElement;
   doc.classList.add("js");
-
-  /* loader: hide on load, never longer than 1.6s */
-  var loader = document.querySelector(".loader");
-  function hideLoader() { if (loader) loader.classList.add("done"); }
-  window.addEventListener("load", function () { setTimeout(hideLoader, 250); });
-  setTimeout(hideLoader, 1600);
 
   /* sticky nav + back to top */
   var nav = document.querySelector(".nav");
@@ -116,7 +110,7 @@
     chips.forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-area") === name ? "true" : "false"); });
     document.querySelectorAll(".map .pin").forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-pin") === name); });
     if (areaText) areaText.textContent = "Yes, we serve " + name + ". Same-day slots when available.";
-    if (areaLink) areaLink.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi QHC, I need aircond/electrical service in " + name + ". Is there a slot available?");
+    if (areaLink) areaLink.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi QHC, I need aircond service in " + name + ". Is there a slot available?");
   }
   chips.forEach(function (c) { c.addEventListener("click", function () { pickArea(c.getAttribute("data-area")); }); });
   document.querySelectorAll(".map .pin").forEach(function (p) {

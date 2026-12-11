@@ -186,22 +186,27 @@ def installation():
     b += airflow(220, 380, 400, 4)
     save("installation.svg", W, H, b, UNIT_GRAD)
 
-def electrical():
+def vrv():
+    rnd = random.Random(7)
     W, H = 1200, 900
-    b = f'<rect width="1200" height="900" fill="#13283F"/>'
-    b += '<rect x="260" y="120" width="680" height="660" rx="24" fill="#E9EEF3"/><rect x="290" y="150" width="620" height="600" rx="14" fill="#CCD6E0"/>'
-    for row, y in enumerate((210, 400, 590)):
-        b += f'<rect x="320" y="{y-20}" width="560" height="14" rx="4" fill="#9AA8B6"/>'
-        for i in range(8):
-            x = 330 + i * 68
-            on = (i + row) % 3 != 0
-            b += f'<rect x="{x}" y="{y}" width="56" height="120" rx="8" fill="#FAFCFE" stroke="#AAB7C4" stroke-width="3"/>'
-            b += f'<rect x="{x+18}" y="{y+(24 if on else 58)}" width="20" height="38" rx="5" fill="{SKY if on else "#5B6B7C"}"/>'
-            b += f'<rect x="{x+10}" y="{y+96}" width="36" height="10" rx="3" fill="{AMBER if i==0 else "#DCE3EA"}"/>'
-    b += f'<path d="M980 100 l-60 170 h50 l-40 160 l120 -210 h-55 l45 -120 Z" fill="{AMBER}"/>'
-    for i, c in enumerate(("#D64545", "#1E1E1E", "#2E7D32", "#1565C0")):
-        b += f'<path d="M{380+i*120} 780 C {380+i*120} 840, {420+i*110} 860, {440+i*100} 900" stroke="{c}" stroke-width="18" fill="none" stroke-linecap="round"/>'
-    save("electrical.svg", W, H, b)
+    b = '<rect width="1200" height="900" fill="#8EC3E6"/><rect width="1200" height="380" fill="#B9DDF3"/>'
+    b += skyline(0, 1200, 470, rnd, "#6A97BA", "#D8ECF8")
+    b += '<rect y="470" width="1200" height="430" fill="#8E9AA7"/><rect y="470" width="1200" height="18" fill="#B4BEC9"/>'
+    b += f'<rect x="40" y="790" width="1120" height="22" rx="6" fill="{NAVY}"/>'
+    for i, x in enumerate((70, 440, 810)):
+        b += f'<rect x="{x+8}" y="528" width="330" height="270" rx="14" fill="#000" opacity=".18"/>'
+        b += f'<rect x="{x}" y="520" width="320" height="270" rx="14" fill="#F7FAFC" stroke="#AEBBC8" stroke-width="4"/>'
+        for gy in range(600, 770, 14):
+            b += f'<rect x="{x+18}" y="{gy}" width="284" height="6" rx="3" fill="#D3DCE5"/>'
+        for fx in (x + 85, x + 235):
+            b += f'<circle cx="{fx}" cy="555" r="62" fill="#2B3440"/><circle cx="{fx}" cy="555" r="54" fill="#3A4656"/>'
+            for a in range(0, 360, 90):
+                b += f'<ellipse cx="{fx}" cy="525" rx="11" ry="28" fill="#6B7B8C" transform="rotate({a+i*25} {fx} 555)"/>'
+            b += f'<circle cx="{fx}" cy="555" r="9" fill="{SKY}"/>'
+        b += f'<rect x="{x+20}" y="760" width="90" height="16" rx="4" fill="{SKY}"/><text x="{x+65}" y="773" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12" fill="#fff">VRV / VRF</text>'
+    b += f'<path d="M230 800 V860 H1000 V800 M600 800 V860" stroke="{AMBER}" stroke-width="10" fill="none" stroke-linecap="round"/>'
+    b += technician(1040, 520, .9, -1)
+    save("vrv.svg", W, H, b)
 
 def completed():
     W, H = 1200, 900
@@ -252,25 +257,16 @@ def outdoor():
         b += f'<rect x="{x+10}" y="800" width="260" height="14" fill="{NAVY}"/>'
     save("outdoor.svg", W, H, b)
 
-def lighting():
-    W, H = 1200, 900
-    b = f'<rect width="1200" height="900" fill="{NAVY2}"/><rect width="1200" height="200" fill="#0F2E50"/>'
-    for i, cx in enumerate((200, 600, 1000)):
-        b += f'<path d="M{cx-60} 210 L{cx-280} 900 L{cx+280} 900 L{cx+60} 210 Z" fill="#FFE7A3" opacity=".12"/>'
-        b += f'<rect x="{cx-70}" y="190" width="140" height="24" rx="12" fill="#F4F7FA"/><ellipse cx="{cx}" cy="214" rx="56" ry="8" fill="#FFF3C9"/>'
-    b += '<rect x="520" y="560" width="160" height="220" rx="18" fill="#F4F7FA"/><rect x="560" y="610" width="80" height="120" rx="12" fill="#DDE5EC"/><rect x="588" y="630" width="24" height="44" rx="6" fill="#1EA7E1"/>'
-    save("lighting.svg", W, H, b)
-
 def og():
     W, H = 1200, 630
     b = f'<rect width="1200" height="630" fill="{NAVY}"/><circle cx="1050" cy="120" r="300" fill="{SKY}" opacity=".18"/>'
     b += split_unit(620, 200, 470, 130) + airflow(650, 360, 380, 4)
     b += '<text x="70" y="250" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="84" fill="#fff">QHC</text>'
-    b += '<text x="70" y="320" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="36" fill="#fff">Aircond &amp; Electrical</text>'
-    b += f'<text x="70" y="372" font-family="Arial,Helvetica,sans-serif" font-size="28" fill="{SKY}">Kuala Lumpur &amp; Selangor</text>'
-    b += f'<rect x="70" y="420" width="380" height="64" rx="14" fill="{AMBER}"/><text x="96" y="462" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="26" fill="{NAVY}">WhatsApp +60 11-2119 4462</text>'
+    b += '<text x="70" y="320" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="40" fill="#fff">Aircond Services</text>'
+    b += f'<text x="70" y="372" font-family="Arial,Helvetica,sans-serif" font-size="28" fill="{SKY}">Kuala Lumpur &amp; Selangor</text><text x="70" y="404" font-family="Arial,Helvetica,sans-serif" font-size="22" fill="#DCE7F2">Chemical wash from RM85 • Installation from RM195</text>'
+    b += f'<rect x="70" y="440" width="404" height="64" rx="14" fill="{AMBER}"/><text x="96" y="482" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="26" fill="{NAVY}">WhatsApp +60 11-2119 4462</text>'
     save("og-image.svg", W, H, b, UNIT_GRAD)
 
 hero(); coil("before-wash.svg", True); coil("after-wash.svg", False)
-installation(); electrical(); completed(); commercial(); outdoor(); lighting(); og()
+installation(); vrv(); completed(); commercial(); outdoor(); og()
 print(sorted(os.listdir(OUT)))
