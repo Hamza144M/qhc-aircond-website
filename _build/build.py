@@ -572,7 +572,12 @@ def sec_contact():
 # ------------------------------------------------------------------ pages
 def home():
     wash_from = PRICES["Chemical Wash"][0][1]; inst_from = PRICES["Installation"][0][1]
+    flakes = "".join(f'<i style="--x:{x}%;--d:{d}s;--t:{t}s;--s:{sz}px"></i>' for x, d, t, sz in
+                     ((8, 0, 14, 10), (18, 3, 18, 7), (31, 6, 16, 12), (44, 1.5, 20, 8), (56, 8, 15, 11), (63, 4, 19, 6),
+                      (72, 10, 17, 9), (81, 2.5, 21, 13), (90, 7, 16, 7), (96, 5, 18, 10)))
+    airflow = "".join(f'<path d="M-40 {y} C 260 {y-60}, 520 {y+60}, 820 {y} S 1380 {y-50}, 1680 {y}" style="--o:{o}s"/>' for y, o in ((180, 0), (260, 1.2), (340, 2.4), (420, 3.6)))
     hero = f"""<section class="hero">
+<div class="hero-fx" aria-hidden="true"><svg class="airflow" viewBox="0 0 1600 600" preserveAspectRatio="none">{airflow}</svg><div class="flakes">{flakes}</div></div>
 <div class="hero-in"><div class="hero-copy">
 <span class="pill"><span class="dot"></span>Same-day aircond service across KL &amp; Selangor</span>
 <h1>Aircond Service in <em>Kuala Lumpur &amp; Selangor</em></h1>
