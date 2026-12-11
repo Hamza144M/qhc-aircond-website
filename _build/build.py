@@ -101,11 +101,11 @@ def ic(name, cls=""):
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{P[name]}</svg>')
 
 LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#1EA7E1"/><stop offset="1" stop-color="#0B2A4A"/></linearGradient></defs>'
+        '<stop offset="0" stop-color="#0570CC"/><stop offset="1" stop-color="#0A2958"/></linearGradient></defs>'
         '<rect width="48" height="48" rx="13" fill="url(#lg)"/>'
         '<g stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M24 10v28M11.9 17l24.2 14M11.9 31l24.2-14"/>'
         '<path d="M20.5 11.5L24 14l3.5-2.5M20.5 36.5L24 34l3.5 2.5"/></g>'
-        '<circle cx="24" cy="24" r="4.2" fill="#FFB400" stroke="#0B2A4A" stroke-width="1.4"/></svg>')
+        '<circle cx="24" cy="24" r="4.2" fill="#FBAB04" stroke="#0A2958" stroke-width="1.4"/></svg>')
 
 LOGO_IMG = '<img class="logo" src="assets/img/logo.webp" alt="QHC Aircond Services logo" width="48" height="48">'
 
@@ -222,7 +222,7 @@ REVIEWS = [  # real Facebook recommendations (name shown with last-name initial)
  ("Kontraktor Ubah Suai Rumah", "Aug 17", "perkhidmatan ok dan baik.", "Service is okay and good."),
  ("Shuhada S.", "Aug 17", "good service for aircond.", ""),
 ]
-AV_COLORS = ["#1EA7E1", "#0B2A4A", "#E58A00", "#2E7D5B", "#6B4FBB", "#C2410C", "#0E7490", "#BE185D", "#4D7C0F", "#1D4ED8"]
+AV_COLORS = ["#0570CC", "#0A2958", "#E58A00", "#2E7D5B", "#6B4FBB", "#C2410C", "#0E7490", "#BE185D", "#4D7C0F", "#1D4ED8"]
 
 GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-<w>.webp (widths in PHOTO_WIDTHS)
 ("job-before-after-wash", "Chemical wash, before and after", "Wall-mounted unit, dirty coil to clean", "wash"),
@@ -328,7 +328,7 @@ def head(title, desc, page, schemas):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#0B2A4A">
+<meta name="theme-color" content="#0A2958">
 <meta name="geo.region" content="MY-14">
 <meta name="geo.placename" content="Kuala Lumpur">
 {canon}
@@ -480,7 +480,7 @@ def sec_why():
 def ba_slider():
     def im(n, alt):
         return (f'<img class="{n}" src="assets/img/ba-{n}-1254.webp" srcset="assets/img/ba-{n}-640.webp 640w, assets/img/ba-{n}-1254.webp 1254w" '
-                f'sizes="(min-width:1180px) 1100px, 94vw" alt="{alt}" loading="lazy" decoding="async" width="1254" height="372">')
+                f'sizes="(min-width:1300px) 1240px, 94vw" alt="{alt}" loading="lazy" decoding="async" width="1254" height="372">')
     return f"""<div class="ba wide rv">
 {im("before", "Wall-mounted aircond coil before chemical wash, black with dust and mould")}
 {im("after", "The same aircond coil after QHC chemical wash, clean with clear fins")}
@@ -523,13 +523,13 @@ def map_svg():
     s += ('<g class="pin" data-pin="Selangor" tabindex="0" role="button" aria-label="Selangor">'
           '<path class="st" d="M30 120 C 60 40, 200 10, 330 30 C 430 45, 490 120, 480 220 C 470 320, 420 390, 300 385 C 200 380, 120 360, 60 300 C 20 260, 10 180, 30 120 Z"/>'
           '<text x="62" y="70" style="font-size:14px;letter-spacing:.06em">SELANGOR</text></g>')
-    s += '<path d="M282 86 C 320 70, 360 84, 362 116 C 364 150, 340 172, 310 170 C 280 168, 262 150, 264 122 C 266 104, 270 92, 282 86 Z" fill="rgba(30,167,225,.12)" stroke="rgba(99,200,242,.5)" stroke-width="1.5"/>'
+    s += '<path d="M282 86 C 320 70, 360 84, 362 116 C 364 150, 340 172, 310 170 C 280 168, 262 150, 264 122 C 266 104, 270 92, 282 86 Z" fill="rgba(5,112,204,.12)" stroke="rgba(112,192,229,.5)" stroke-width="1.5"/>'
     roads = [("Klang", "Shah Alam"), ("Shah Alam", "Petaling Jaya"), ("Petaling Jaya", "Kuala Lumpur"), ("Kuala Lumpur", "Cheras"),
              ("Cheras", "Kajang"), ("Subang Jaya", "Puchong"), ("Shah Alam", "Subang Jaya"), ("Subang Jaya", "Petaling Jaya"), ("Puchong", "Kajang")]
     for a, b in roads:
         (x1, y1), (x2, y2) = pts[a], pts[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2 - 10
-        s += f'<path d="M{x1} {y1} Q{mx:.0f} {my:.0f} {x2} {y2}" fill="none" stroke="#63C8F2" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6"/>'
+        s += f'<path d="M{x1} {y1} Q{mx:.0f} {my:.0f} {x2} {y2}" fill="none" stroke="#70C0E5" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6"/>'
     for name, (lat, lng, dx, dy, anchor) in PINS.items():
         x, y = pts[name]
         s += (f'<g class="pin{" on" if name == "Kuala Lumpur" else ""}" data-pin="{name}" tabindex="0" role="button" aria-label="{name}">'
@@ -638,7 +638,7 @@ def home():
 <h1>Aircond Service in <em>Kuala Lumpur &amp; Selangor</em></h1>
 <div class="sub"><strong>Chemical Wash from RM{wash_from} • Installation from RM{inst_from} • Repair • VRV/VRF</strong><span>Professional technicians • Clear prices • Homes, offices &amp; factories</span></div>
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="pricing.html">View Pricing {ic("arrow")}</a></div>
-<div class="hero-proof"><div class="avatars"><span style="background:#63C8F2">A</span><span style="background:#FFB400">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
+<div class="hero-proof"><div class="avatars"><span style="background:#70C0E5">A</span><span style="background:#FBAB04">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
 <span><span class="stars">★★★★★</span><br>Recommended by customers on Facebook</span></div>
 </div>
 <figure class="hero-photo">{pic("job-outdoor-service", "QHC technician checking aircond gas pressure on a Daikin outdoor unit", "(min-width:1000px) 480px, 92vw", lazy=False)}
