@@ -85,7 +85,7 @@ def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
     return (f'<img src="assets/img/{f}-{PHOTO_WIDTHS.get(f, (800,))[-1]}.webp" srcset="{srcset(f)}" '
             f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
 
-PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800)}  # default (480, 800, 1200)
+PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800), "job-dirty-cassette-blower": (480, 720), "job-dirty-cassette-coil": (480, 800), "job-dirty-wall-unit": (480, 800)}  # default (480, 800, 1200)
 
 def srcset(f):
     return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in PHOTO_WIDTHS.get(f, (480, 800, 1200)))
@@ -213,6 +213,9 @@ REVIEWS = [  # placeholder reviews: replace with real Google reviews
 GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-480/-800/-1200.webp
  ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
  ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
+ ("job-dirty-wall-unit", "Before cleaning: wall-mounted unit", "Dirty coil and stains from a blocked drain", "wash"),
+ ("job-dirty-cassette-coil", "Before cleaning: cassette coil", "Dust and mould built up on the coil", "wash"),
+ ("job-dirty-cassette-blower", "Before cleaning: cassette blower", "Grime on the fan and drain tray", "wash"),
  ("job-cassette-store", "Cassette unit service", "Ceiling cassette serviced in a retail store", "commercial"),
  ("job-outdoor-repair", "Outdoor unit repair", "Daikin R32 condenser at a shoplot", "done"),
  ("job-gauge-check", "Pressure and current check", "Gauges and clamp meter for accurate diagnosis", "done"),
