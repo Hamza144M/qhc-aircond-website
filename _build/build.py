@@ -107,6 +107,9 @@ LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="l
 
 LOGO_IMG = '<img class="logo" src="assets/img/logo.webp" alt="QHC Aircond Services logo" width="48" height="48">'
 
+FB = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/>'
+      '<path fill="#fff" d="M13.4 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.3V6.3a17 17 0 0 0-1.9-.1c-1.9 0-3.2 1.2-3.2 3.3v1.7H8.7v2.4h2.1v6z"/></svg>')
+
 GOOGLE = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>'
           '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
           '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
@@ -204,11 +207,20 @@ FAQ_MORE = {
  ],
 }
 
-REVIEWS = [  # placeholder reviews: replace with real Google reviews
- ("A", "#1EA7E1", "Professional service."),
- ("B", "#0B2A4A", "Very friendly technician."),
- ("C", "#E58A00", "Highly recommended."),
+REVIEWS = [  # real Facebook recommendations (name shown with last-name initial), date, text, English translation or ""
+ ("Muhd Farhan A.", "Sep 5", "Boleh dipercayai, pemasangan oky. Service oky", "Trustworthy, installation okay. Service okay."),
+ ("MuFa R.", "Sep 5", "Great service, and very detail. Cheaper price too. Recommended.⭐⭐⭐⭐⭐", ""),
+ ("Santhosh S.", "Sep 3", "very good service 👍...pasang Aircon good job...⭐⭐⭐⭐⭐", "Very good service... aircon installation, good job."),
+ ("Yenn Y.", "Sep 3", "gud service..pekerja sgt baik kerja kemas dan bagus..ada sedikit masalah aircond dan mereka terus datang keesokan hari dan selesaikan dengan cepat dan bagus..will use this service from this shop again..",
+  "Good service. The workers are very nice, neat and good. There was a small aircond problem and they came the very next day and fixed it quickly and well. Will use this service again."),
+ ("Kam B.", "Sep 3", "Service memang bangus dan senang untuk berbincang.. ⭐⭐⭐⭐⭐", "The service is really good and they are easy to talk to."),
+ ("Fiq A.", "Sep 2", "Kerja kemas,cepat dan berkualiti. ❤️", "Clean, fast and quality work."),
+ ("Hasryzaidi J.", "Aug 30", "very good fast work..recomended", ""),
+ ("Azhar Z.", "Aug 19", "5 star service. Very professional and work was very neat. Very satisfactory 👍👍👍", ""),
+ ("Kontraktor Ubah Suai Rumah", "Aug 17", "perkhidmatan ok dan baik.", "Service is okay and good."),
+ ("Shuhada S.", "Aug 17", "good service for aircond.", ""),
 ]
+AV_COLORS = ["#1EA7E1", "#0B2A4A", "#E58A00", "#2E7D5B", "#6B4FBB", "#C2410C", "#0E7490", "#BE185D", "#4D7C0F", "#1D4ED8"]
 
 GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-<w>.webp (widths in PHOTO_WIDTHS)
  ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
@@ -508,20 +520,25 @@ def sec_areas():
 <a class="btn btn-wa" data-area-link href="{wa('Hi QHC, I need aircond service in Kuala Lumpur. Is there a slot available?')}" target="_blank" rel="noopener">{ic("wa")}Book this area</a></div>
 </div></div></section>"""
 
-def review_cards():
+def review_cards(cls="review rv"):
     out = ""
-    for i, (ini, col, text) in enumerate(REVIEWS):
-        out += f"""<article class="review rv d{i}"><div class="rv-who"><span class="rv-av" style="background:{col}">{ini}</span>
-<div><b>Customer name</b><small>Google review</small></div><span class="g">{GOOGLE}</span></div>
-<div class="rv-stars" aria-label="5 out of 5 stars">★★★★★</div><p>{text}</p><span class="ph">Placeholder: replace with a real Google review</span></article>"""
+    for i, (name, date, text, tr) in enumerate(REVIEWS):
+        ini = "".join(w[0] for w in name.replace(".", "").split()[:2]).upper()
+        trans = f'<p class="rv-tr"><span>Translation:</span> {tr}</p>' if tr else ""
+        out += f"""<article class="{cls}"><div class="rv-who"><span class="rv-av" style="background:{AV_COLORS[i % len(AV_COLORS)]}">{ini}</span>
+<div><b>{name}</b><small>Recommends QHC · {date}</small></div><span class="g" title="Facebook recommendation">{FB}</span></div>
+<blockquote><p lang="{'ms' if tr else 'en'}">{text}</p></blockquote>{trans}</article>"""
     return out
+
+def fb_badge(cls="gbadge rv d1"):
+    return f'<div class="{cls}">{FB}<div><b>Recommended on Facebook</b><small>{len(REVIEWS)} customer recommendations</small></div></div>'
 
 def sec_reviews():
     return f"""<section class="band soft" id="reviews"><div class="wrap">
-<div class="rv-top"><div class="head rv"><span class="kicker">{ic("star")} Customer reviews</span><h2>What our customers say</h2><p>Feedback from homes and businesses across Kuala Lumpur and Selangor.</p></div>
-<div class="gbadge rv d1">{GOOGLE}<div><b>★★★★★ Google Reviews</b><small>Read and leave reviews on Google</small></div></div></div>
-<div class="grid g3">{review_cards()}</div>
-<div class="center-cta rv"><a class="btn btn-navy" href="reviews.html">See all reviews</a></div>
+<div class="rv-top"><div class="head rv"><span class="kicker">{ic("star")} Customer reviews</span><h2>What our customers say</h2><p>Real recommendations from homes and businesses across Kuala Lumpur and Selangor.</p></div>
+{fb_badge()}</div>
+<div class="rvcar rv" data-autoplay><div class="rvcar-track" aria-label="Customer reviews" tabindex="0">{review_cards("review rvcar-item")}</div>
+<div class="car-nav"><button data-prev aria-label="Previous review">{ic("left")}</button><button data-next aria-label="Next review">{ic("right")}</button><a href="reviews.html">See all reviews →</a></div></div>
 </div></section>"""
 
 def sec_process(soft=False):
@@ -593,7 +610,7 @@ def home():
 <div class="sub"><strong>Chemical Wash from RM{wash_from} • Installation from RM{inst_from} • Repair • VRV/VRF</strong><span>Professional technicians • Clear prices • Homes, offices &amp; factories</span></div>
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="pricing.html">View Pricing {ic("arrow")}</a></div>
 <div class="hero-proof"><div class="avatars"><span style="background:#63C8F2">A</span><span style="background:#FFB400">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
-<span><span class="stars">★★★★★</span><br>Trusted by homes &amp; businesses in KL &amp; Selangor</span></div>
+<span><span class="stars">★★★★★</span><br>Recommended by customers on Facebook</span></div>
 </div>
 <figure class="hero-photo">{pic("job-outdoor-service", "QHC technician checking aircond gas pressure on a Daikin outdoor unit", "(min-width:1000px) 480px, 92vw", lazy=False)}
 <figcaption class="hero-card"><b>Aircond not cold?</b><p>Send us a photo of your unit and your area. We reply with a price and the earliest slot.</p><a href="{wa('Hi QHC, my aircond is not cold. Can you check it?')}" target="_blank" rel="noopener">Get help on WhatsApp →</a></figcaption></figure>
@@ -711,11 +728,10 @@ def gallery():
 def reviews():
     body = page_hero("Customer reviews", "What homes and businesses across Kuala Lumpur and Selangor say about QHC.", "Reviews")
     body += f"""<section class="band soft"><div class="wrap">
-<div class="rv-sum rv">{GOOGLE.replace('<svg', '<svg style="width:56px;height:56px"')}
-<div><div class="big" style="font-size:clamp(26px,3vw,34px)">Google Reviews<small>Read our reviews or leave one on Google</small></div></div>
-<div class="btns"><a class="btn btn-navy" href="https://www.google.com/search?q={urllib.parse.quote(BIZ)}" target="_blank" rel="noopener">Read us on Google</a><a class="btn btn-amber" href="https://www.google.com/search?q={urllib.parse.quote(BIZ + ' reviews')}" target="_blank" rel="noopener">{ic("star")}Write a review</a></div></div>
-<div class="grid g3">{review_cards()}</div>
-<div class="note rv" style="margin-top:24px">{ic("star")}<span>These cards are placeholders. Replace them with your real Google reviews, or connect a Google Reviews widget so new reviews appear automatically.</span></div>
+<div class="rv-sum rv">{FB.replace('<svg', '<svg style="width:56px;height:56px"')}
+<div><div class="big" style="font-size:clamp(26px,3vw,34px)">Recommended on Facebook<small>{len(REVIEWS)} customers recommend QHC Aircond. Reviews are shown as written, with an English translation where needed.</small></div></div>
+<div class="btns"><a class="btn btn-amber" href="{wa('Hi QHC, I would like to book a service.')}" target="_blank" rel="noopener">{ic("wa")}Book like they did</a></div></div>
+<div class="grid g3 rv-grid">{review_cards()}</div>
 </div></section>"""
     body += sec_process() + cta_band("Book your aircond service today", "WhatsApp us today for a free quotation.")
     return ("reviews.html", "Customer Reviews | QHC Aircond Service KL & Selangor",
