@@ -14,6 +14,8 @@ WA_NUM = "601121194462"
 EMAIL = "info@qhcaircond.com"            # PLACEHOLDER: replace with the real email
 HOURS = "Mon to Sun, 9:00 AM to 7:00 PM"   # PLACEHOLDER: replace with real hours
 HOURS_SCHEMA = "Mo-Su 09:00-19:00"         # keep in step with HOURS
+FACEBOOK = "https://www.facebook.com/profile.php?id=61590520598936"
+FB_REVIEWS = FACEBOOK + "&sk=reviews"
 SITE_URL = "https://hamza144m.github.io/qhc-aircond-website"  # change to e.g. https://www.qhcaircond.com once you have a domain (no trailing slash)
 AREAS = ["Kuala Lumpur", "Selangor", "Petaling Jaya", "Shah Alam", "Subang Jaya", "Klang", "Puchong", "Cheras", "Kajang"]
 AREAS_KL = ["Bukit Bintang", "KLCC", "Cheras", "Kepong", "Setapak", "Wangsa Maju", "Bangsar", "Mont Kiara", "Sri Petaling", "Bukit Jalil", "Ampang", "Segambut"]
@@ -286,7 +288,7 @@ def business_schema():
         "openingHours": HOURS_SCHEMA,
         "contactPoint": {"@type": "ContactPoint", "telephone": PHONE_TEL, "contactType": "customer service",
                          "areaServed": "MY", "availableLanguage": ["en", "ms", "zh"]},
-        "sameAs": [f"https://wa.me/{WA_NUM}"],
+        "sameAs": [FACEBOOK, f"https://wa.me/{WA_NUM}"],
         "knowsAbout": ["Aircond service", "Aircond chemical wash", "Aircond installation", "Aircond repair", "VRV aircond service", "VRF aircond service", "Commercial aircond maintenance"],
         "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Aircond Services", "itemListElement": offers},
     }
@@ -386,6 +388,7 @@ def footer():
 <li>{ic("phone")}<a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></li>
 <li>{ic("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
 <li>{ic("clock")}<span>{HOURS}</span></li>
+<li><span class="fbi">{FB}</span><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook page</a></li>
 <li>{ic("pin")}<span>Kuala Lumpur &amp; Selangor</span></li>
 </ul></div>
 </div>
@@ -531,7 +534,7 @@ def review_cards(cls="review rv"):
     return out
 
 def fb_badge(cls="gbadge rv d1"):
-    return f'<div class="{cls}">{FB}<div><b>Recommended on Facebook</b><small>{len(REVIEWS)} customer recommendations</small></div></div>'
+    return f'<a class="{cls}" href="{FB_REVIEWS}" target="_blank" rel="noopener">{FB}<div><b>Recommended on Facebook</b><small>See all reviews on our Facebook page</small></div></a>'
 
 def sec_reviews():
     return f"""<section class="band soft" id="reviews"><div class="wrap">
@@ -564,7 +567,8 @@ def contact_cards():
 <a class="ccard" href="tel:{PHONE_TEL}"><span class="ic">{ic("phone")}</span><span><small>Phone</small><b>{PHONE_DISPLAY}</b><span>Tap to call</span></span></a>
 <a class="ccard wa" href="{wa()}" target="_blank" rel="noopener"><span class="ic">{ic("wa")}</span><span><small>WhatsApp</small><b>{PHONE_DISPLAY}</b><span>Fastest reply</span></span></a>
 <a class="ccard" href="mailto:{EMAIL}"><span class="ic">{ic("mail")}</span><span><small>Email</small><b>{EMAIL}</b></span></a>
-<div class="ccard"><span class="ic">{ic("clock")}</span><span><small>Business hours</small><b>{HOURS}</b></span></div>
+<a class="ccard" href="{FACEBOOK}" target="_blank" rel="noopener"><span class="ic fbi">{FB}</span><span><small>Facebook</small><b>QHC Aircond</b><span>Follow &amp; message us</span></span></a>
+<div class="ccard wide"><span class="ic">{ic("clock")}</span><span><small>Business hours</small><b>{HOURS}</b></span></div>
 <div class="ccard wide"><span class="ic">{ic("pin")}</span><span><small>Service areas</small><b>Kuala Lumpur &amp; Selangor</b><span>{", ".join(AREAS[2:])}</span></span></div>
 <div class="ccard wide"><span class="ic">{ic("id")}</span><span><small>Registered business</small><b>{BIZ}</b><span>SSM: {SSM}</span></span></div>
 </div>"""
@@ -730,7 +734,7 @@ def reviews():
     body += f"""<section class="band soft"><div class="wrap">
 <div class="rv-sum rv">{FB.replace('<svg', '<svg style="width:56px;height:56px"')}
 <div><div class="big" style="font-size:clamp(26px,3vw,34px)">Recommended on Facebook<small>{len(REVIEWS)} customers recommend QHC Aircond. Reviews are shown as written, with an English translation where needed.</small></div></div>
-<div class="btns"><a class="btn btn-amber" href="{wa('Hi QHC, I would like to book a service.')}" target="_blank" rel="noopener">{ic("wa")}Book like they did</a></div></div>
+<div class="btns"><a class="btn btn-navy" href="{FB_REVIEWS}" target="_blank" rel="noopener">Read &amp; write reviews on Facebook</a><a class="btn btn-amber" href="{wa('Hi QHC, I would like to book a service.')}" target="_blank" rel="noopener">{ic("wa")}Book like they did</a></div></div>
 <div class="grid g3 rv-grid">{review_cards()}</div>
 </div></section>"""
     body += sec_process() + cta_band("Book your aircond service today", "WhatsApp us today for a free quotation.")
