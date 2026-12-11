@@ -85,7 +85,7 @@ def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
     return (f'<img src="assets/img/{f}-{PHOTO_WIDTHS.get(f, (800,))[-1]}.webp" srcset="{srcset(f)}" '
             f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
 
-PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800), "job-dirty-cassette-blower": (480, 720), "job-dirty-cassette-coil": (480, 800), "job-dirty-wall-unit": (480, 800)}  # default (480, 800, 1200)
+PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800), "job-dirty-cassette-blower": (480, 720), "job-dirty-cassette-coil": (480, 800), "job-dirty-wall-unit": (480, 800), "job-dirty-drain-tray": (480, 800), "job-cassette-tray-removed": (480, 800), "job-cassette-wash-pharmacy": (480, 768), "job-outdoor-high-ladder": (480, 800), "job-vacuum-pump": (480, 720), "job-multi-unit-balcony": (480, 800), "job-clean-coil": (480, 720), "job-office-cassette": (480, 800)}  # default (480, 800, 1200)
 
 def srcset(f):
     return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in PHOTO_WIDTHS.get(f, (480, 800, 1200)))
@@ -210,25 +210,28 @@ REVIEWS = [  # placeholder reviews: replace with real Google reviews
  ("C", "#E58A00", "Highly recommended."),
 ]
 
-GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-480/-800/-1200.webp
+GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-<w>.webp (widths in PHOTO_WIDTHS)
  ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
  ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
+ ("job-office-cassette", "Office cassette service", "Floor covered, unit serviced during office hours", "commercial"),
  ("job-dirty-wall-unit", "Before cleaning: wall-mounted unit", "Dirty coil and stains from a blocked drain", "wash"),
- ("job-dirty-cassette-coil", "Before cleaning: cassette coil", "Dust and mould built up on the coil", "wash"),
- ("job-dirty-cassette-blower", "Before cleaning: cassette blower", "Grime on the fan and drain tray", "wash"),
- ("job-cassette-store", "Cassette unit service", "Ceiling cassette serviced in a retail store", "commercial"),
- ("job-outdoor-repair", "Outdoor unit repair", "Daikin R32 condenser at a shoplot", "done"),
- ("job-gauge-check", "Pressure and current check", "Gauges and clamp meter for accurate diagnosis", "done"),
+ ("job-clean-coil", "After cleaning: wall-mounted coil", "Coil washed bright and clean", "wash"),
+ ("job-cassette-wash-pharmacy", "Cassette chemical wash", "Wash bag fitted in a pharmacy, shelves covered", "commercial"),
  ("job-overhaul-3", "Chemical overhaul", "Unit fully stripped: blower, coil, casing and louvre", "overhaul"),
  ("job-overhaul-2", "Chemical overhaul, parts washed", "Every part cleaned before reassembly", "overhaul"),
  ("job-overhaul-1", "Chemical overhaul, unit dismantled", "Filters, coil and blower removed for deep cleaning", "overhaul"),
+ ("job-dirty-cassette-coil", "Before cleaning: cassette coil", "Dust and mould built up on the coil", "wash"),
+ ("job-dirty-cassette-blower", "Before cleaning: cassette blower", "Grime on the fan and drain tray", "wash"),
+ ("job-dirty-drain-tray", "Before cleaning: cassette drain tray", "Sludge and dirty water in the tray", "wash"),
+ ("job-cassette-store", "Cassette unit service", "Ceiling cassette serviced in a retail store", "commercial"),
+ ("job-cassette-tray-removed", "Cassette drain tray removed", "Taken down for a full wash on site", "commercial"),
+ ("job-multi-unit-balcony", "Multi-unit maintenance", "Row of condensers checked in one visit", "commercial"),
+ ("job-vacuum-pump", "Vacuum and pressure test", "Vacuum pump and gauges on a new Daikin install", "install"),
  ("job-install-indoor", "Wall-mounted unit installed", "New indoor unit, neat and level", "install"),
  ("job-install-outdoor", "Outdoor unit installed", "Condenser on a wall bracket", "install"),
- ("after-wash.svg", "Chemical wash result", "Coil cleaned, airflow restored", "wash"),
- ("before-wash.svg", "Before chemical wash", "Dirt and mould on the coil", "wash"),
- ("vrv.svg", "VRV / VRF condensers", "Commercial rooftop system serviced", "commercial"),
- ("commercial.svg", "Office cassette units", "Completed commercial job", "commercial"),
- ("completed.svg", "Living room unit", "Completed residential job", "done"),
+ ("job-outdoor-high-ladder", "High outdoor unit service", "Double-storey condenser reached safely", "done"),
+ ("job-outdoor-repair", "Outdoor unit repair", "Daikin R32 condenser at a shoplot", "done"),
+ ("job-gauge-check", "Pressure and current check", "Gauges and clamp meter for accurate diagnosis", "done"),
 ]
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("aircond-services.html", "Aircond Services"),
@@ -443,7 +446,7 @@ def ba_slider():
 
 def sec_gallery():
     items = "".join(f"""<figure class="car-item">{badge(f)}{pic(f, t, "(min-width:900px) 300px, 78vw")}<figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
-                    for f, t, c, _ in GALLERY if f != "before-wash.svg")
+                    for f, t, c, _ in GALLERY[:10])
     return f"""<section class="band soft" id="gallery"><div class="wrap">
 <div class="head rv"><span class="kicker">{ic("spark")} Before &amp; after</span><h2>Aircond chemical wash: see the difference</h2></div>
 <div class="gal">{ba_slider()}
@@ -624,7 +627,7 @@ def about():
 <ul class="ticks">{values}</ul></div></div></section>
 <section class="band dark why"><div class="wrap"><div class="head rv"><span class="kicker">{ic("star")} QHC in numbers</span><h2>Growing through word of mouth</h2></div><div class="rv">{facts}</div></div></section>
 <section class="band"><div class="wrap split rev">
-<div class="media rv"><span class="sample">Sample image</span><img src="assets/img/commercial.svg" alt="Commercial cassette aircond units in an office" loading="lazy" width="1200" height="900"></div>
+<div class="media rv">{pic("job-office-cassette", "QHC technician servicing a ceiling cassette aircond in an open-plan office", "(min-width:900px) 45vw, 92vw")}</div>
 <div class="prose rv d1"><span class="kicker">{ic("building")} Who we serve</span><h2>Residential and commercial clients</h2>
 <p>We scale our team to the job, from a condo bedroom to multi-storey VRV / VRF systems.</p>
 <ul class="ticks two"><li>{ic("check")}Homes &amp; condominiums</li><li>{ic("check")}Landed houses</li><li>{ic("check")}Offices</li><li>{ic("check")}Factories &amp; warehouses</li><li>{ic("check")}Hotels</li><li>{ic("check")}Schools</li><li>{ic("check")}Shops &amp; restaurants</li><li>{ic("check")}Property management</li></ul>

@@ -569,3 +569,4 @@ figure.gitem,figure.car-item{margin:0}
 .hero .pill .dot{animation:pulse 2s infinite}
 @media(max-width:760px){.airflow{top:2%;height:45%}.flakes i:nth-child(n+7){display:none}}
 .comm-media img[src*="job-cassette"]{object-position:50% 20%}
+.split .media img[src*="job-office"]{object-position:50% 25%}
