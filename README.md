@@ -15,7 +15,7 @@ python3 _build/build.py        # rebuild all HTML, sitemap.xml and robots.txt
 python3 _build/gen_images.py   # only if you change the illustration code
 ```
 
-`assets/img/og-image.png` (social share image) is a PNG render of `og-image.svg`.
+`assets/img/og-image.png` (social share image) is a PNG render of `og-image.svg` with `assets/img/logo.png` placed top-left. The logo files (`logo.webp`, `logo.png`, `favicon-32.png`, `apple-touch-icon.png`) come from the client logo in `_build/logo-original.jpg`; replace them with a larger or vector logo when available.
 
 ## Still to replace
 - Email and business hours (placeholders in `_build/build.py`)

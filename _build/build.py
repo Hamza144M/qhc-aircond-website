@@ -89,6 +89,8 @@ LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="l
         '<path d="M20.5 11.5L24 14l3.5-2.5M20.5 36.5L24 34l3.5 2.5"/></g>'
         '<circle cx="24" cy="24" r="4.2" fill="#FFB400" stroke="#0B2A4A" stroke-width="1.4"/></svg>')
 
+LOGO_IMG = '<img class="logo" src="assets/img/logo.webp" alt="QHC Aircond Services logo" width="48" height="48">'
+
 GOOGLE = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>'
           '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
           '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
@@ -231,7 +233,7 @@ def business_schema():
         "telephone": PHONE_TEL,
         "email": EMAIL,
         "url": absu(""),
-        "logo": absu("assets/img/favicon.svg"),
+        "logo": absu("assets/img/logo.png"),
         "image": absu("assets/img/og-image.png"),
         "priceRange": "RM85 - RM280",
         "currenciesAccepted": "MYR",
@@ -293,7 +295,8 @@ def head(title, desc, page, schemas):
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{absu('assets/img/og-image.png')}">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
@@ -308,7 +311,7 @@ def header(page):
     items = "".join(f'<li><a href="{h}"{cur if h == page else ""}>{t}</a></li>' for h, t in NAV)
     return f"""<header class="nav">
 <div class="nav-in">
-<a class="brand" href="index.html">{LOGO}<span><b>QHC</b><small>Aircond Services</small></span></a>
+<a class="brand" href="index.html">{LOGO_IMG}<span><b>QHC</b><small>Aircond Services</small></span></a>
 <nav aria-label="Main"><ul class="links">{items}</ul></nav>
 <a class="btn btn-wa nav-cta" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp</a>
 <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">{ic("menu")}</button>
@@ -330,7 +333,7 @@ def footer():
     pages = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
     return f"""<footer class="foot">
 <div class="wrap foot-grid">
-<div><a class="brand" href="index.html">{LOGO}<span><b>QHC</b><small>Aircond Services</small></span></a>
+<div><a class="brand" href="index.html">{LOGO_IMG}<span><b>QHC</b><small>Aircond Services</small></span></a>
 <p>Professional aircond service, chemical wash, installation, repair and VRV/VRF maintenance for homes and businesses across Kuala Lumpur and Selangor.</p>
 <p style="margin-top:12px">{BIZ}<br>SSM: {SSM}</p></div>
 <div><h2>Services</h2><ul>{svc}</ul></div>
@@ -718,9 +721,6 @@ def write_page(spec):
     return fname
 
 def extras():
-    fav = LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"')
-    with open(os.path.join(OUT, "assets/img/favicon.svg"), "w") as f:
-        f.write(fav)
     base = SITE_URL or "https://YOUR-DOMAIN"
     today = datetime.date.today().isoformat()
     pri = {"index.html": "1.0", "aircond-services.html": "0.9", "pricing.html": "0.9", "contact.html": "0.8"}
