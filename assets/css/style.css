@@ -570,3 +570,22 @@ figure.gitem,figure.car-item{margin:0}
 @media(max-width:760px){.airflow{top:2%;height:45%}.flakes i:nth-child(n+7){display:none}}
 .comm-media img[src*="job-cassette"]{object-position:50% 20%}
 .split .media img[src*="job-office"]{object-position:50% 25%}
+/* ---------- real reviews ---------- */
+.review blockquote{margin:0}
+.review .rv-tr{font-size:14px;color:var(--muted);font-style:italic;border-left:3px solid var(--sky-soft);padding-left:12px}
+.review .rv-tr span{font-style:normal;font-weight:600;color:#0A6E9C}
+.rv-who .g svg{width:24px;height:24px}
+.rv-grid{display:block;columns:3 300px;column-gap:20px}
+.rv-grid .review{break-inside:avoid;margin-bottom:20px}
+.rvcar-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 8px;scrollbar-width:none}
+.rvcar-track::-webkit-scrollbar{display:none}
+.rvcar-item{flex:0 0 calc((100% - 40px)/3);scroll-snap-align:start}
+@media(max-width:1000px){.rvcar-item{flex-basis:calc((100% - 20px)/2)}}
+@media(max-width:640px){.rvcar-item{flex-basis:88%}}
+.rvcar .car-nav{margin-top:18px}
+.rvcar-item:hover{transform:none}
+a.gbadge{text-decoration:none;transition:transform .2s,box-shadow .2s}
+a.gbadge:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.fbi{display:inline-flex;flex:none}
+.ccard .ic.fbi{background:#E7F0FE}
+.ccard .ic.fbi svg{width:26px;height:26px}

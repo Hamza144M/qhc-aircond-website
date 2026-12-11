@@ -102,6 +102,30 @@
     });
   });
 
+  /* review carousel: advances one card at a time, pauses on hover/focus/touch */
+  document.querySelectorAll(".rvcar").forEach(function (car) {
+    var track = car.querySelector(".rvcar-track");
+    function step() { var it = track.querySelector(".rvcar-item"); return it ? it.getBoundingClientRect().width + 20 : 320; }
+    function go(dir) {
+      var max = track.scrollWidth - track.clientWidth - 4;
+      if (dir > 0 && track.scrollLeft >= max) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollBy({ left: dir * step(), behavior: "smooth" });
+    }
+    var prev = car.querySelector("[data-prev]"), next = car.querySelector("[data-next]");
+    if (prev) prev.addEventListener("click", function () { go(-1); });
+    if (next) next.addEventListener("click", function () { go(1); });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    });
+    if (!car.hasAttribute("data-autoplay") || reduce) return;
+    var paused = false, visible = false;
+    ["mouseenter", "focusin", "touchstart"].forEach(function (ev) { car.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (ev) { car.addEventListener(ev, function () { paused = false; }); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(car);
+    setInterval(function () { if (!paused && visible && !document.hidden) go(1); }, 4500);
+  });
+
   /* service area map */
   var chips = document.querySelectorAll("[data-area]");
   var areaText = document.querySelector("[data-area-text]");
