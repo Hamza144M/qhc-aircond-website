@@ -77,6 +77,20 @@ P = {
  "fan": '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s2.5 4-2 7M14 12c4 0 7 1 7 4s-4 2.5-7-2M12 14c0 4-1 7-4 7s-2.5-4 2-7M10 12c-4 0-7-1-7-4s4-2.5 7 2"/>',
 }
 
+def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
+    """<img> for an SVG illustration or a real photo (name without extension -> responsive webp)."""
+    ld = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    if "." in f:
+        return f'<img src="assets/img/{f}" alt="{alt}"{ld} width="1200" height="900"{extra}>'
+    return (f'<img src="assets/img/{f}-800.webp" srcset="{srcset(f)}" '
+            f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
+
+def srcset(f):
+    return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in (480, 800, 1200))
+
+def badge(f):
+    return '' if "." not in f else '<span class="sample">Sample</span>'
+
 def ic(name, cls=""):
     c = f' class="{cls}"' if cls else ""
     return (f'<svg{c} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -194,7 +208,9 @@ REVIEWS = [  # placeholder reviews: replace with real Google reviews
  ("C", "#E58A00", "Highly recommended."),
 ]
 
-GALLERY = [  # file, title, caption, category
+GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-480/-800/-1200.webp
+ ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
+ ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
  ("after-wash.svg", "Chemical wash result", "Coil cleaned, airflow restored", "wash"),
  ("before-wash.svg", "Before chemical wash", "Dirt and mould on the coil", "wash"),
  ("installation.svg", "Wall-mounted installation", "Neat trunking and outdoor unit", "install"),
@@ -267,6 +283,7 @@ def faq_schema(items):
 def head(title, desc, page, schemas):
     url = absu("" if page == "index.html" else page)
     canon = f'<link rel="canonical" href="{url}">' if SITE_URL else ""
+    preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset("job-outdoor-service")}" imagesizes="(min-width:1000px) 480px, 92vw" fetchpriority="high">\n' if page == "index.html" else "")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schemas)
     return f"""<!doctype html>
 <html lang="en-MY">
@@ -299,7 +316,7 @@ def head(title, desc, page, schemas):
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+{preload}<link rel="stylesheet" href="assets/css/style.css">
 {ld}
 </head>
 <body>
@@ -414,7 +431,7 @@ def ba_slider():
 </div>"""
 
 def sec_gallery():
-    items = "".join(f"""<figure class="car-item"><span class="sample">Sample</span><img src="assets/img/{f}" alt="{t}" loading="lazy" width="1200" height="900"><figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
+    items = "".join(f"""<figure class="car-item">{badge(f)}{pic(f, t, "(min-width:900px) 300px, 78vw")}<figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
                     for f, t, c, _ in GALLERY if f != "before-wash.svg")
     return f"""<section class="band soft" id="gallery"><div class="wrap">
 <div class="head rv"><span class="kicker">{ic("spark")} Before &amp; after</span><h2>Aircond chemical wash: see the difference</h2></div>
@@ -551,7 +568,6 @@ def sec_contact():
 def home():
     wash_from = PRICES["Chemical Wash"][0][1]; inst_from = PRICES["Installation"][0][1]
     hero = f"""<section class="hero">
-<div class="hero-bg"><img src="assets/img/hero.svg" alt="QHC technician servicing a wall-mounted air conditioner" fetchpriority="high" width="1600" height="1000"></div>
 <div class="hero-in"><div class="hero-copy">
 <span class="pill"><span class="dot"></span>Same-day aircond service across KL &amp; Selangor</span>
 <h1>Aircond Service in <em>Kuala Lumpur &amp; Selangor</em></h1>
@@ -559,8 +575,10 @@ def home():
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="pricing.html">View Pricing {ic("arrow")}</a></div>
 <div class="hero-proof"><div class="avatars"><span style="background:#63C8F2">A</span><span style="background:#FFB400">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
 <span><span class="stars">★★★★★</span><br>Trusted by 500+ happy customers</span></div>
-</div></div>
-<div class="hero-card"><b>Aircond not cold?</b><p>Send us a photo of your unit and your area. We reply with a price and the earliest slot.</p><a href="{wa('Hi QHC, my aircond is not cold. Can you check it?')}" target="_blank" rel="noopener">Get help on WhatsApp →</a></div>
+</div>
+<figure class="hero-photo">{pic("job-outdoor-service", "QHC technician checking aircond gas pressure on a Daikin outdoor unit", "(min-width:1000px) 480px, 92vw", lazy=False)}
+<figcaption class="hero-card"><b>Aircond not cold?</b><p>Send us a photo of your unit and your area. We reply with a price and the earliest slot.</p><a href="{wa('Hi QHC, my aircond is not cold. Can you check it?')}" target="_blank" rel="noopener">Get help on WhatsApp →</a></figcaption></figure>
+</div>
 </section>
 <section class="trust" aria-label="Why customers trust QHC"><div class="trust-in rv">
 <div class="trust-item big"><span class="ic">{ic("star")}</span><div><b><span class="star">★</span><span data-count="500">500</span>+</b><small>Happy customers</small></div></div>
@@ -583,7 +601,7 @@ def about():
     values = "".join(f'<li>{ic("checkc")}<span><b>{t}.</b> {d}</span></li>' for _, t, d in WHY[:6])
     body = page_hero("A dedicated aircond team for KL &amp; Selangor", "QHC Aircond Services Enterprise keeps homes and businesses across Kuala Lumpur and Selangor cool, clean and comfortable.", "About Us")
     body += f"""<section class="band"><div class="wrap split">
-<div class="media rv"><span class="sample">Sample image</span><img src="assets/img/completed.svg" alt="A completed residential aircond installation by QHC" loading="lazy" width="1200" height="900"></div>
+<div class="media rv">{pic("job-chemical-wash", "QHC technician doing an aircond chemical wash in a bedroom in Kuala Lumpur", "(min-width:900px) 45vw, 92vw")}</div>
 <div class="prose rv d1"><span class="kicker">{ic("id")} Who we are</span><h2>Air conditioning specialists, and nothing else</h2>
 <p>{BIZ} (SSM {SSM}) is a Malaysian company that focuses on one thing: air conditioning. From a single bedroom unit to VRV and VRF systems in commercial buildings, aircond is all we do.</p>
 <p>That focus means our technicians know the common faults of every major brand, carry the right parts and tools, and give you an honest price before any work starts.</p>
@@ -661,7 +679,7 @@ def pricing():
 def gallery():
     filters = [("all", "All work"), ("wash", "Chemical wash"), ("install", "Installation"), ("commercial", "Commercial / VRV"), ("done", "Completed work")]
     fb = "".join(f'<button class="chip" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{t}</button>' for k, t in filters)
-    items = "".join(f'<figure class="gitem rv" data-cat="{cat}" role="button" tabindex="0"><span class="sample">Sample</span><img src="assets/img/{f}" alt="{t}" loading="lazy" width="1200" height="900"><figcaption>{t}<small>{c}</small></figcaption></figure>' for f, t, c, cat in GALLERY)
+    items = "".join(f'<figure class="gitem rv" data-cat="{cat}" role="button" tabindex="0">{badge(f)}{pic(f, t)}<figcaption>{t}<small>{c}</small></figcaption></figure>' for f, t, c, cat in GALLERY)
     body = page_hero("Our aircond work, before and after", "Chemical wash results, installations, VRV/VRF systems and completed jobs from across the Klang Valley.", "Gallery", "after-wash.svg")
     body += f'<section class="band soft"><div class="wrap gal">{ba_slider()}<div class="gal-side rv d1"><span class="kicker">{ic("spark")} Chemical wash</span><h2 class="h3">Drag to see the difference</h2><p>Dirt and mould build up on the coil over months of use. A chemical wash removes it, restoring airflow and cooling. From RM85 per wall-mounted unit.</p><a class="btn btn-wa" href="{wa("Hi QHC, I would like to book a chemical wash.")}" target="_blank" rel="noopener" style="width:max-content">{ic("wa")}Book a chemical wash</a></div></div></section>'
     body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("install")} Projects</span><h2>Completed work</h2></div><div class="filters rv">{fb}</div><div class="gitems">{items}</div></div></section>'
