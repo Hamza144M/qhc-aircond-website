@@ -599,3 +599,9 @@ a.gbadge:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .phero-photo img{object-position:50% 30%}
 .phero .airflow{top:10%;height:80%}
 @media(max-width:960px){.phero-in{grid-template-columns:1fr;padding-bottom:56px}.phero-photo{aspect-ratio:16/10;max-width:620px;max-height:none}}
+/* real before/after photo: wide slider above the project carousel */
+.ba.wide{aspect-ratio:1254/372;background:#e9edf1}
+.gal{grid-template-columns:1fr;gap:28px}
+.gal>.ba.wide{max-width:1100px}
+@media(max-width:600px){.ba.wide .lbl{top:8px;padding:4px 9px;font-size:11px}.ba.wide .lbl.l{left:8px}.ba.wide .lbl.r{right:8px}.ba .handle::after{width:40px;height:40px;margin:-20px 0 0 -20px;background-size:20px}}
+@media(min-width:961px){.gal .car-item{flex-basis:calc(25% - 11px)}}
