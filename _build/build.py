@@ -591,7 +591,7 @@ def home():
 </div>
 </section>
 <section class="trust" aria-label="Why customers trust QHC"><div class="trust-in rv">
-<div class="trust-item big"><span class="ic">{ic("star")}</span><div><b>RM<span data-count="85">85</span></b><small>Chemical wash from</small></div></div>
+<div class="trust-item big"><span class="ic">{ic("star")}</span><div><b>RM85</b><small>Chemical wash from</small></div></div>
 <div class="trust-item"><span class="ic">{ic("tech")}</span><div><b>Professional Team</b><small>Trained aircond technicians</small></div></div>
 <div class="trust-item"><span class="ic">{ic("fast")}</span><div><b>Same Day Service</b><small>When slots allow</small></div></div>
 <div class="trust-item"><span class="ic">{ic("vrv")}</span><div><b>VRV / VRF Experts</b><small>Commercial systems</small></div></div>
@@ -604,10 +604,10 @@ def home():
 
 def about():
     facts = f"""<div class="facts">
-<div class="fact glass"><b>RM<span data-count="195">195</span></b><span>Installation from</span></div>
+<div class="fact glass"><b>RM195</b><span>Installation from</span></div>
 <div class="fact glass"><b><span data-count="16">16</span></b><span>Aircond services</span></div>
 <div class="fact glass"><b>2</b><span>States covered: KL &amp; Selangor</span></div>
-<div class="fact glass"><b>RM<span data-count="85">85</span></b><span>Chemical wash from</span></div></div>"""
+<div class="fact glass"><b>RM85</b><span>Chemical wash from</span></div></div>"""
     values = "".join(f'<li>{ic("checkc")}<span><b>{t}.</b> {d}</span></li>' for _, t, d in WHY[:6])
     body = page_hero("A dedicated aircond team for KL &amp; Selangor", "QHC Aircond Services Enterprise keeps homes and businesses across Kuala Lumpur and Selangor cool, clean and comfortable.", "About Us")
     body += f"""<section class="band"><div class="wrap split">
