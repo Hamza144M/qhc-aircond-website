@@ -32,6 +32,7 @@ P = {
  "wa": '<path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/>',
  "phone": '<path d="M5 3h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 7.1 7.1l1.4-2.3L21 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
  "mail": '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+ "fbo": '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3.5h2V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>',
  "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
  "pin": '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
  "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -361,6 +362,10 @@ def header(page):
     cur = ' aria-current="page"'
     items = "".join(f'<li><a href="{h}"{cur if h == page else ""}>{t}</a></li>' for h, t in NAV)
     return f"""<header class="nav">
+<div class="topbar"><div class="topbar-in">
+<span>{ic("pin")}Kuala Lumpur &amp; Selangor</span><a href="tel:{PHONE_TEL}">{ic("phone")}{PHONE_DISPLAY}</a>
+<span class="tb-r"><span>{ic("clock")}{HOURS}</span><a href="{FACEBOOK}" target="_blank" rel="noopener" aria-label="QHC on Facebook">{ic("fbo")}</a><a href="{wa()}" target="_blank" rel="noopener" aria-label="QHC on WhatsApp">{ic("wa")}</a></span>
+</div></div>
 <div class="nav-in">
 <a class="brand" href="index.html">{LOGO_IMG}<span><b>QHC</b><small>Aircond Services</small></span></a>
 <nav aria-label="Main"><ul class="links">{items}</ul></nav>
@@ -473,7 +478,7 @@ def sec_commercial():
 
 def sec_why():
     cards = "".join(f'<div class="glass why-card rv d{i % 4}"><div class="ic">{ic(icn)}</div><h3>{t}</h3><p>{d}</p></div>' for i, (icn, t, d) in enumerate(WHY))
-    return f"""<section class="band dark why"><div class="wrap">
+    return f"""<section class="band soft why-l"><div class="wrap">
 <div class="head center rv"><span class="kicker">{ic("shield")} Why choose QHC</span><h2>The aircond specialist KL &amp; Selangor homes and businesses trust</h2></div>
 <div class="grid g4">{cards}</div></div></section>"""
 
@@ -638,7 +643,7 @@ def home():
 <h1>Aircond Service in <em>Kuala Lumpur &amp; Selangor</em></h1>
 <div class="sub"><strong>Chemical Wash from RM{wash_from} • Installation from RM{inst_from} • Repair • VRV/VRF</strong><span>Professional technicians • Clear prices • Homes, offices &amp; factories</span></div>
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="pricing.html">View Pricing {ic("arrow")}</a></div>
-<div class="hero-proof"><div class="avatars"><span style="background:#70C0E5">A</span><span style="background:#FBAB04">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
+<div class="hero-proof"><div class="avatars"><span style="background:#70C0E5">A</span><span style="background:#FBAB04">S</span><span style="background:#DCE9F8">K</span><span style="background:#9FE3B5">M</span></div>
 <span><span class="stars">★★★★★</span><br>Recommended by customers on Facebook</span></div>
 </div>
 <figure class="hero-photo">{pic("job-outdoor-service", "QHC technician checking aircond gas pressure on a Daikin outdoor unit", "(min-width:1000px) 480px, 92vw", lazy=False)}
