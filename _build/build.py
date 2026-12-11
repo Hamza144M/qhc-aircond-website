@@ -509,7 +509,7 @@ def review_cards():
 
 def sec_reviews():
     return f"""<section class="band soft" id="reviews"><div class="wrap">
-<div class="rv-top"><div class="head rv"><span class="kicker">{ic("star")} Customer reviews</span><h2>What our customers say</h2><p>Trusted by 500+ happy customers across Kuala Lumpur and Selangor.</p></div>
+<div class="rv-top"><div class="head rv"><span class="kicker">{ic("star")} Customer reviews</span><h2>What our customers say</h2><p>Feedback from homes and businesses across Kuala Lumpur and Selangor.</p></div>
 <div class="gbadge rv d1">{GOOGLE}<div><b>★★★★★ Google Reviews</b><small>Read and leave reviews on Google</small></div></div></div>
 <div class="grid g3">{review_cards()}</div>
 <div class="center-cta rv"><a class="btn btn-navy" href="reviews.html">See all reviews</a></div>
@@ -584,14 +584,14 @@ def home():
 <div class="sub"><strong>Chemical Wash from RM{wash_from} • Installation from RM{inst_from} • Repair • VRV/VRF</strong><span>Professional technicians • Clear prices • Homes, offices &amp; factories</span></div>
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="pricing.html">View Pricing {ic("arrow")}</a></div>
 <div class="hero-proof"><div class="avatars"><span style="background:#63C8F2">A</span><span style="background:#FFB400">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
-<span><span class="stars">★★★★★</span><br>Trusted by 500+ happy customers</span></div>
+<span><span class="stars">★★★★★</span><br>Trusted by homes &amp; businesses in KL &amp; Selangor</span></div>
 </div>
 <figure class="hero-photo">{pic("job-outdoor-service", "QHC technician checking aircond gas pressure on a Daikin outdoor unit", "(min-width:1000px) 480px, 92vw", lazy=False)}
 <figcaption class="hero-card"><b>Aircond not cold?</b><p>Send us a photo of your unit and your area. We reply with a price and the earliest slot.</p><a href="{wa('Hi QHC, my aircond is not cold. Can you check it?')}" target="_blank" rel="noopener">Get help on WhatsApp →</a></figcaption></figure>
 </div>
 </section>
 <section class="trust" aria-label="Why customers trust QHC"><div class="trust-in rv">
-<div class="trust-item big"><span class="ic">{ic("star")}</span><div><b><span class="star">★</span><span data-count="500">500</span>+</b><small>Happy customers</small></div></div>
+<div class="trust-item big"><span class="ic">{ic("star")}</span><div><b>RM<span data-count="85">85</span></b><small>Chemical wash from</small></div></div>
 <div class="trust-item"><span class="ic">{ic("tech")}</span><div><b>Professional Team</b><small>Trained aircond technicians</small></div></div>
 <div class="trust-item"><span class="ic">{ic("fast")}</span><div><b>Same Day Service</b><small>When slots allow</small></div></div>
 <div class="trust-item"><span class="ic">{ic("vrv")}</span><div><b>VRV / VRF Experts</b><small>Commercial systems</small></div></div>
@@ -604,7 +604,7 @@ def home():
 
 def about():
     facts = f"""<div class="facts">
-<div class="fact glass"><b><span data-count="500">500</span><sup>+</sup></b><span>Happy customers</span></div>
+<div class="fact glass"><b>RM<span data-count="195">195</span></b><span>Installation from</span></div>
 <div class="fact glass"><b><span data-count="16">16</span></b><span>Aircond services</span></div>
 <div class="fact glass"><b>2</b><span>States covered: KL &amp; Selangor</span></div>
 <div class="fact glass"><b>RM<span data-count="85">85</span></b><span>Chemical wash from</span></div></div>"""
@@ -700,17 +700,17 @@ def gallery():
             body, [business_schema(), crumb_schema("gallery.html", "Gallery")])
 
 def reviews():
-    body = page_hero("Customer reviews", "Trusted by 500+ happy customers across Kuala Lumpur and Selangor.", "Reviews")
+    body = page_hero("Customer reviews", "What homes and businesses across Kuala Lumpur and Selangor say about QHC.", "Reviews")
     body += f"""<section class="band soft"><div class="wrap">
 <div class="rv-sum rv">{GOOGLE.replace('<svg', '<svg style="width:56px;height:56px"')}
-<div><div class="big"><span data-count="500">500</span>+<small>happy customers served</small></div></div>
+<div><div class="big" style="font-size:clamp(26px,3vw,34px)">Google Reviews<small>Read our reviews or leave one on Google</small></div></div>
 <div class="btns"><a class="btn btn-navy" href="https://www.google.com/search?q={urllib.parse.quote(BIZ)}" target="_blank" rel="noopener">Read us on Google</a><a class="btn btn-amber" href="https://www.google.com/search?q={urllib.parse.quote(BIZ + ' reviews')}" target="_blank" rel="noopener">{ic("star")}Write a review</a></div></div>
 <div class="grid g3">{review_cards()}</div>
 <div class="note rv" style="margin-top:24px">{ic("star")}<span>These cards are placeholders. Replace them with your real Google reviews, or connect a Google Reviews widget so new reviews appear automatically.</span></div>
 </div></section>"""
-    body += sec_process() + cta_band("Join our 500+ happy customers", "WhatsApp us today for a free quotation.")
+    body += sec_process() + cta_band("Book your aircond service today", "WhatsApp us today for a free quotation.")
     return ("reviews.html", "Customer Reviews | QHC Aircond Service KL & Selangor",
-            "Read customer reviews of QHC Aircond Services Enterprise, trusted by 500+ customers for aircond service, chemical wash and repair in KL & Selangor.",
+            "Read customer reviews of QHC Aircond Services Enterprise, for aircond service, chemical wash and repair in KL & Selangor.",
             body, [business_schema(), crumb_schema("reviews.html", "Customer Reviews")])
 
 def faq():
