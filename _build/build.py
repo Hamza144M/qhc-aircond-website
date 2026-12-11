@@ -1,12 +1,12 @@
-"""Build the QHC static site: python3 build.py  (writes HTML into ./site)."""
-import json, os, urllib.parse
+"""Build the QHC static site: python3 _build/build.py  (writes HTML into the repo root)."""
+import json, os, urllib.parse, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)  # repo root
 
 # ------------------------------------------------------------------ business details
-BIZ = "QHC Aircond & Electrical Service Enterprise"
-SHORT = "QHC Aircond & Electrical"
+BIZ = "QHC Aircond Services Enterprise"
+SHORT = "QHC Aircond Services"
 SSM = "JR0196399-P"
 PHONE_DISPLAY = "+60 11-2119 4462"
 PHONE_TEL = "+601121194462"
@@ -14,10 +14,12 @@ WA_NUM = "601121194462"
 EMAIL = "info@qhcaircond.com"            # PLACEHOLDER: replace with the real email
 HOURS = "Mon to Sun, 9:00 AM to 7:00 PM"   # PLACEHOLDER: replace with real hours
 HOURS_SCHEMA = "Mo-Su 09:00-19:00"         # keep in step with HOURS
-SITE_URL = ""                               # set to e.g. https://www.qhcaircond.com once you have a domain
+SITE_URL = "https://hamza144m.github.io/qhc-aircond-website"  # change to e.g. https://www.qhcaircond.com once you have a domain (no trailing slash)
 AREAS = ["Kuala Lumpur", "Selangor", "Petaling Jaya", "Shah Alam", "Subang Jaya", "Klang", "Puchong", "Cheras", "Kajang"]
+AREAS_KL = ["Bukit Bintang", "KLCC", "Cheras", "Kepong", "Setapak", "Wangsa Maju", "Bangsar", "Mont Kiara", "Sri Petaling", "Bukit Jalil", "Ampang", "Segambut"]
+AREAS_SEL = ["Petaling Jaya", "Shah Alam", "Subang Jaya", "Klang", "Puchong", "Kajang", "Bangi", "Seri Kembangan", "Cyberjaya", "Rawang", "Selayang", "Sungai Buloh"]
 
-def wa(text="Hi QHC, I'd like to enquire about your aircond / electrical service."):
+def wa(text="Hi QHC, I'd like to enquire about your aircond service."):
     return f"https://wa.me/{WA_NUM}?text=" + urllib.parse.quote(text)
 
 def esc(s):
@@ -41,8 +43,6 @@ P = {
  "wash": '<rect x="2.5" y="3.5" width="19" height="7" rx="2"/><path d="M5 7.5h14"/><path d="M8 14.5c0 1.2-1 2-1 3a1 1 0 0 0 2 0c0-1-1-1.8-1-3zM12 13.5c0 1.6-1.4 2.6-1.4 4a1.4 1.4 0 0 0 2.8 0c0-1.4-1.4-2.4-1.4-4zM16 14.5c0 1.2-1 2-1 3a1 1 0 0 0 2 0c0-1-1-1.8-1-3z"/>',
  "repair": '<path d="M14.5 6.5a4 4 0 0 0 5.2 5.2l-8.9 8.9a2.1 2.1 0 0 1-3-3l8.9-8.9a4 4 0 0 1-2.2-2.2z"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/>',
  "gas": '<path d="M12 13l4-4"/><path d="M4.5 18a9 9 0 1 1 15 0z"/><circle cx="12" cy="13" r="1.4"/>',
- "bolt": '<path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z"/>',
- "plug": '<path d="M9 2.5v5M15 2.5v5M6.5 7.5h11v4a5.5 5.5 0 0 1-11 0zM12 17v4.5"/>',
  "cal": '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/>',
  "building": '<path d="M4 21V5l8-2.5V21M12 8h8v13M2.5 21h19"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/>',
  "tech": '<circle cx="12" cy="8" r="4"/><path d="M8 5.5h8M4.5 21a7.5 7.5 0 0 1 15 0"/><path d="M15.5 17l1.5 1.5 3-3"/>',
@@ -65,10 +65,33 @@ P = {
  "smell": '<path d="M7 20c-2-3 2-5 0-8s2-5 0-8M12 20c-2-3 2-5 0-8s2-5 0-8M17 20c-2-3 2-5 0-8s2-5 0-8"/>',
  "money": '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
  "power": '<path d="M12 3v8M7 6a7.5 7.5 0 1 0 10 0"/>',
- "light": '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+ "snow": '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
+ "overhaul": '<rect x="2.5" y="4" width="19" height="7" rx="2"/><path d="M5 8h14"/><path d="M7 14l-2 2 2 2M17 14l2 2-2 2M5 16h14"/>',
+ "move": '<rect x="2.5" y="3.5" width="11" height="5" rx="1.5"/><rect x="10.5" y="15.5" width="11" height="5" rx="1.5"/><path d="M8 10.5c0 4 3 5 8 5M13.5 12.5l2.5 3-3 2"/>',
+ "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/>',
+ "vrv": '<rect x="2.5" y="5" width="9" height="14" rx="1.5"/><rect x="12.5" y="5" width="9" height="14" rx="1.5"/><circle cx="7" cy="10.5" r="3"/><circle cx="17" cy="10.5" r="3"/><path d="M4.5 16h5M14.5 16h5"/>',
+ "factory": '<path d="M2.5 21V11l5 3v-3l5 3v-3l5 3V4h4v17zM2.5 21h19"/><path d="M7 17.5h2M12 17.5h2"/>',
+ "hotel": '<path d="M4 21V3.5h16V21M2.5 21h19M10 21v-4h4v4"/><path d="M8 7.5h2M14 7.5h2M8 11.5h2M14 11.5h2"/>',
+ "school": '<path d="M12 3L2.5 8 12 13l9.5-5z"/><path d="M6 10v5.5c0 1.5 2.7 3 6 3s6-1.5 6-3V10M21.5 8v6"/>',
+ "office": '<rect x="3.5" y="3" width="17" height="18" rx="1.5"/><path d="M7.5 7h2M11 7h2M14.5 7h2M7.5 11h2M11 11h2M14.5 11h2M7.5 15h2M14.5 15h2M10.5 21v-4h3v4"/>',
  "fan": '<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s2.5 4-2 7M14 12c4 0 7 1 7 4s-4 2.5-7-2M12 14c0 4-1 7-4 7s-2.5-4 2-7M10 12c-4 0-7-1-7-4s4-2.5 7 2"/>',
- "heater": '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 7v6M9.5 17h5"/>',
 }
+
+def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
+    """<img> for an SVG illustration or a real photo (name without extension -> responsive webp)."""
+    ld = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    if "." in f:
+        return f'<img src="assets/img/{f}" alt="{alt}"{ld} width="1200" height="900"{extra}>'
+    return (f'<img src="assets/img/{f}-{PHOTO_WIDTHS.get(f, (800,))[-1]}.webp" srcset="{srcset(f)}" '
+            f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
+
+PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800), "job-dirty-cassette-blower": (480, 720), "job-dirty-cassette-coil": (480, 800), "job-dirty-wall-unit": (480, 800), "job-dirty-drain-tray": (480, 800), "job-cassette-tray-removed": (480, 800), "job-cassette-wash-pharmacy": (480, 768), "job-outdoor-high-ladder": (480, 800), "job-vacuum-pump": (480, 720), "job-multi-unit-balcony": (480, 800), "job-clean-coil": (480, 720), "job-office-cassette": (480, 800)}  # default (480, 800, 1200)
+
+def srcset(f):
+    return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in PHOTO_WIDTHS.get(f, (480, 800, 1200)))
+
+def badge(f):
+    return '' if "." not in f else '<span class="sample">Sample</span>'
 
 def ic(name, cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -78,9 +101,11 @@ def ic(name, cls=""):
 LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">'
         '<stop offset="0" stop-color="#1EA7E1"/><stop offset="1" stop-color="#0B2A4A"/></linearGradient></defs>'
         '<rect width="48" height="48" rx="13" fill="url(#lg)"/>'
-        '<g stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M20 9v24M9.6 15l20.8 12M9.6 27l20.8-12"/>'
-        '<path d="M16.5 10.5L20 13l3.5-2.5M16.5 31.5L20 29l3.5 2.5"/></g>'
-        '<path d="M34 22l-8 12h5.5l-2 9 9.5-13H33l2.5-8z" fill="#FFB400" stroke="#0B2A4A" stroke-width="1.6" stroke-linejoin="round"/></svg>')
+        '<g stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M24 10v28M11.9 17l24.2 14M11.9 31l24.2-14"/>'
+        '<path d="M20.5 11.5L24 14l3.5-2.5M20.5 36.5L24 34l3.5 2.5"/></g>'
+        '<circle cx="24" cy="24" r="4.2" fill="#FFB400" stroke="#0B2A4A" stroke-width="1.4"/></svg>')
+
+LOGO_IMG = '<img class="logo" src="assets/img/logo.webp" alt="QHC Aircond Services logo" width="48" height="48">'
 
 GOOGLE = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>'
           '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
@@ -88,57 +113,94 @@ GOOGLE = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M
           '<path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>')
 
 # ------------------------------------------------------------------ content
-SERVICES = [  # key, icon, title, text, kind, tag, page anchor
- ("install", "install", "Aircond Installation", "New wall-mounted, cassette and ceiling units installed with neat piping, proper brackets and a full test run before we leave.", "ac", "", "aircond-services.html#installation"),
- ("wash", "wash", "Aircond Chemical Wash", "Full dismantle and chemical cleaning of the coil, blower and drain tray. Colder air, lower bills and no more bad smell.", "ac", "Most booked", "aircond-services.html#chemical-wash"),
- ("repair", "repair", "Aircond Repair", "Not cold, leaking water, noisy or not switching on? We trace the fault and fix it on the spot wherever possible.", "ac", "", "aircond-services.html#repair"),
- ("gas", "gas", "Gas Top Up", "Pressure check, leak inspection and refrigerant top up for R32, R410A and R22 units to bring back full cooling.", "ac", "", "aircond-services.html#gas-top-up"),
- ("einstall", "bolt", "Electrical Installation", "Wiring, power points, lighting, ceiling fans, water heaters and dedicated power lines for new aircond units.", "el", "", "electrical-services.html#installation"),
- ("erepair", "plug", "Electrical Repair", "Tripping DB, short circuits, no power, faulty switches and sockets. Safe, tidy troubleshooting and repair.", "el", "", "electrical-services.html#repair"),
- ("maint", "cal", "Maintenance", "Scheduled general servicing for homes and offices so every unit runs efficiently and lasts longer.", "ac", "", "aircond-services.html#maintenance"),
- ("comm", "building", "Commercial Services", "Offices, shops, restaurants and condo management. Multi-unit servicing, cassette and ducted systems.", "ac", "", "aircond-services.html#commercial"),
+# Services: key/anchor, icon, title, short text, group ("home" or "comm"), tag, price note, detail bullets
+SERVICES = [
+ ("aircond-service", "fan", "Aircond Service", "General servicing that cleans the filters, panels and drain and checks every part, so your unit keeps cooling well.", "home", "", "",
+  ["Filter and front panel wash", "Indoor coil spray clean", "Drain pipe flush", "Gas pressure check", "Fan motor and PCB check", "Test run and report"]),
+ ("chemical-wash", "wash", "Chemical Wash", "Indoor unit dismantled and the coil, blower and drain tray chemically cleaned. Colder air, lower bills, no bad smell.", "home", "Most booked", "From RM85",
+  ["Indoor unit dismantled", "Coil chemically cleaned", "Blower wheel washed", "Drain tray and pipe cleared", "Filters and panels washed", "Performance check after"]),
+ ("chemical-overhaul", "overhaul", "Chemical Overhaul", "The deepest clean: the indoor unit is taken down and fully stripped so every part is washed, inside and out.", "home", "", "",
+  ["Unit taken off the wall", "Full strip down", "Coil, blower and casing soaked", "Mould and slime removed", "Reassembled and remounted", "Best for very dirty or smelly units"]),
+ ("installation", "install", "Aircond Installation", "New wall-mounted and cassette units installed with neat piping, proper brackets and a full test run before we leave.", "home", "", "From RM195",
+  ["1.0HP to 3.0HP units", "Wall-mounted and cassette", "Copper piping with insulation", "Bracket and outdoor unit mounting", "Drainage routing and test", "Full test run and handover"]),
+ ("relocation", "move", "Aircond Relocation", "Moving house or renovating? We dismantle, pump down the gas safely and reinstall your unit at the new spot.", "home", "", "",
+  ["Gas pumped down safely", "Indoor and outdoor units removed", "New piping where needed", "Reinstalled at new location", "Leak and pressure test", "Old wall holes tidied"]),
+ ("repair", "repair", "Aircond Repair", "Not cold, noisy or not switching on? We find the fault and fix it, and you approve the price before any part is replaced.", "home", "", "",
+  ["Not cold or weak airflow", "Noisy or vibrating unit", "Unit won't switch on", "PCB and capacitor faults", "Fan motor replacement", "Remote and sensor faults"]),
+ ("gas-top-up", "gas", "Gas Top Up", "Pressure check, leak inspection and refrigerant top up for R32, R410A and R22 units to bring back full cooling.", "home", "", "",
+  ["Pressure reading", "Leak inspection first", "R32, R410A and R22", "Top up to spec", "Outlet temperature check", "Advice if a leak repair is needed"]),
+ ("water-leakage-repair", "drop", "Water Leakage Repair", "Water dripping from the indoor unit? We clear blocked drains, fix trays and correct the slope so it stays dry.", "home", "", "",
+  ["Blocked drain pipe cleared", "Drain tray cleaned or fixed", "Unit levelling", "Drain pipe re-routing", "Insulation repair", "Leak test after"]),
+ ("troubleshooting", "search", "Troubleshooting", "Strange noise, bad smell, tripping or error codes? We diagnose the real cause and explain it in plain words.", "home", "", "",
+  ["Error code reading", "PCB and component tests", "Gas and pressure checks", "Airflow and sensor checks", "Clear diagnosis report", "Quotation before repair"]),
+ ("vrv-service", "vrv", "VRV Service", "Servicing, troubleshooting and repair of Daikin VRV multi-unit systems for offices, shops and buildings.", "comm", "Commercial", "",
+  ["Outdoor condenser servicing", "Indoor unit cleaning", "Error code diagnosis", "Refrigerant and pressure checks", "Controller checks", "Planned maintenance"]),
+ ("vrf-service", "vrv", "VRF Service", "Maintenance and repair of VRF systems from all major brands, with minimum disruption to your business.", "comm", "Commercial", "",
+  ["All major VRF brands", "Condenser and coil cleaning", "Fault finding", "Leak detection", "Branch box checks", "After-hours by arrangement"]),
+ ("commercial-maintenance", "building", "Commercial Aircond Maintenance", "Scheduled maintenance contracts for businesses that can't afford downtime, with service records for every unit.", "comm", "", "",
+  ["Monthly or quarterly visits", "Service records per unit", "Priority breakdown response", "Cassette, ducted and split units", "Multi-site coverage", "Single point of contact"]),
+ ("office-aircond-service", "office", "Office Aircond Service", "Keep staff comfortable and productive with cassette and ceiling unit servicing done before or after office hours.", "comm", "", "",
+  ["Cassette and ceiling units", "Before or after office hours", "Minimal disruption", "Server room units", "Meeting room units", "Maintenance schedules"]),
+ ("factory-aircond-service", "factory", "Factory Aircond Service", "Servicing for production floors, warehouses and control rooms, including large-capacity and ducted systems.", "comm", "", "",
+  ["Production floor units", "Warehouse and store rooms", "Control room cooling", "Ducted systems", "Dusty environment cleaning", "Planned shutdown servicing"]),
+ ("hotel-aircond-service", "hotel", "Hotel Aircond Service", "Room-by-room servicing scheduled around occupancy, so guests stay comfortable and reviews stay positive.", "comm", "", "",
+  ["Guest room units", "Lobby and function halls", "Scheduled around occupancy", "Quiet, tidy technicians", "Odour and leak prevention", "VRV and VRF systems"]),
+ ("school-aircond-service", "school", "School Aircond Service", "Classroom, hall and office units serviced during holidays or after school hours for a healthy learning space.", "comm", "", "",
+  ["Classrooms and halls", "Staff rooms and offices", "Holiday scheduling", "Clean, healthy airflow", "Multi-block campuses", "Service records for audits"]),
 ]
+SVC_HOME = [s for s in SERVICES if s[4] == "home"]
+SVC_COMM = [s for s in SERVICES if s[4] == "comm"]
+
+PRICES = {  # exact prices from the client (RM)
+ "Chemical Wash": [("Wall Mounted", 85), ("Cassette", 170)],
+ "Installation": [("1.0HP", 195), ("1.5HP", 195), ("2.0HP", 250), ("2.5HP", 250), ("3.0HP", 280)],
+}
 
 WHY = [
- ("tech", "Professional Technicians", "Trained, experienced technicians who explain the problem before they fix it."),
+ ("tech", "Professional Technicians", "Trained, experienced aircond technicians who explain the problem before they fix it."),
  ("fast", "Fast Response", "Quick replies on WhatsApp and same-day slots across KL and Selangor when available."),
- ("tag", "Affordable Pricing", "Clear quotations up front. You approve the price before any work begins."),
- ("gem", "High Quality Materials", "Proper copper piping, insulation, brackets and branded electrical parts."),
- ("spark", "Clean Workmanship", "Floors covered, tidy piping and trunking, and we clean up when we finish."),
- ("smile", "Customer Satisfaction", "500+ happy customers across the Klang Valley and counting."),
+ ("tag", "Transparent Pricing", "Chemical wash from RM85 and installation from RM195. You approve the price before any work begins."),
+ ("gem", "Quality Materials", "Proper copper piping, insulation, brackets and genuine parts on every job."),
+ ("spark", "Clean Workmanship", "Floors and furniture covered, tidy piping, and we clean up when we finish."),
+ ("building", "Residential & Commercial", "From a single bedroom unit to VRV and VRF systems in offices, factories and hotels."),
  ("shield", "Warranty Available", "Workmanship warranty on installation and repair jobs for peace of mind."),
  ("headset", "Friendly Support", "Real people on WhatsApp and phone, before and after the job."),
 ]
 
 STEPS = [
- ("chat", "Contact Us", "WhatsApp or call with your unit type, problem and location. Photos help."),
- ("quote", "Receive Free Quotation", "We reply with a clear price and the earliest available slot."),
+ ("chat", "WhatsApp Us", "Send your unit type, problem and location. Photos help."),
+ ("quote", "Get a Clear Price", "We reply with the price and the earliest available slot."),
  ("van", "Technician Visits", "Our technician arrives on time, fully equipped, and protects your home."),
- ("thumb", "Problem Solved", "Work is tested in front of you. Cool air, safe power, happy customer."),
+ ("thumb", "Cool Air Again", "Work is tested in front of you before we leave."),
 ]
 
 FAQ_HOME = [
- ("How much is chemical wash?", "It depends on the unit type and horsepower. As a guide, chemical wash for a standard wall-mounted 1.0 to 1.5HP unit in the Klang Valley usually costs about RM120 to RM180, with better rates for multiple units. Send us your unit brand, HP and quantity on WhatsApp for an exact quote."),
- ("How long does installation take?", "A standard wall-mounted unit usually takes 2 to 4 hours, including bracket, piping, drainage, wiring and a test run. Longer piping runs, wall hacking or multiple units take longer, and we will tell you the expected time before we start."),
- ("Do you provide warranty?", "Yes. Warranty is available on our installation and repair work, and new units also carry the manufacturer's warranty. Your quotation states exactly what is covered and for how long."),
- ("Do you provide same day service?", "Yes, same-day service is available in most parts of Kuala Lumpur and Selangor, subject to technician availability. WhatsApp us early in the day for the best chance of a same-day slot."),
- ("Which brands do you support?", "We service and install all major brands, including Daikin, Panasonic, Mitsubishi Electric, York, Midea, Acson, Gree, LG, Samsung and Sharp, for both residential and commercial units."),
+ ("How much is aircond chemical wash in KL?", "Our aircond chemical wash is RM85 for a wall-mounted unit and RM170 for a cassette unit, in Kuala Lumpur and Selangor. Send us your unit type and quantity on WhatsApp to book."),
+ ("How much is aircond installation?", "Aircond installation is RM195 for 1.0HP and 1.5HP, RM250 for 2.0HP and 2.5HP, and RM280 for 3.0HP units. Your quotation confirms any materials such as extra piping before we start."),
+ ("Do you service VRV and VRF systems?", "Yes. We service, troubleshoot and maintain VRV and VRF systems for offices, factories, hotels, schools and other commercial buildings across KL and Selangor."),
+ ("Do you provide same day service?", "Yes, same-day aircond service is available in most parts of Kuala Lumpur and Selangor, subject to technician availability. WhatsApp us early in the day for the best chance of a same-day slot."),
+ ("Do you provide warranty?", "Yes. Warranty is available on our installation and repair work, and new units also carry the manufacturer's warranty. Your quotation states exactly what is covered."),
+ ("Which brands do you support?", "We service and install all major brands, including Daikin, Panasonic, Mitsubishi, York, Midea, Acson, Gree, LG, Samsung and Sharp, for both residential and commercial units."),
 ]
 FAQ_MORE = {
- "Aircond service": [
-  ("What is the difference between general service and chemical wash?", "General service cleans the filters, front panel and drain, and checks the unit while it stays on the wall. Chemical wash goes further: we dismantle the unit and chemically clean the coil, blower wheel and drain tray to remove built-up dirt and mould. Choose chemical wash if the air is weak, smelly or the unit has not been cleaned for a long time."),
+ "Aircond service & repair": [
+  ("What is the difference between general service, chemical wash and chemical overhaul?", "General service cleans the filters, panels and drain while the unit stays on the wall. Chemical wash goes further: we dismantle the indoor unit and chemically clean the coil, blower wheel and drain tray. Chemical overhaul is the deepest clean, where the unit is taken down and fully stripped so every part can be soaked and washed."),
   ("How often should I service my aircond?", "For homes, a general service every 3 to 6 months and a chemical wash every 6 to 12 months keeps most units running well. Units used all day, or in dusty or kitchen areas, need more frequent cleaning."),
-  ("Why is my aircond leaking water?", "The most common cause is a blocked drain pipe or a dirty drain tray. A low refrigerant level, a poorly sloped unit or a cracked tray can also cause leaks. Switch the unit off and WhatsApp us a photo; most leaks are fixed in a single visit."),
-  ("Why is my aircond not cold?", "Usually a dirty coil, clogged filter or low gas. We check pressure, airflow and electrical parts, then recommend a wash, gas top up or repair and tell you the price first."),
+  ("Why is my aircond leaking water?", "The most common cause is a blocked drain pipe or a dirty drain tray. Low refrigerant, a poorly sloped unit or a cracked tray can also cause leaks. Switch the unit off and WhatsApp us a photo; most leaks are fixed in one visit."),
+  ("Why is my aircond not cold?", "Usually a dirty coil, clogged filter or low gas. We check pressure, airflow and components, then recommend a wash, gas top up or repair and tell you the price first."),
  ],
- "Electrical": [
-  ("My house keeps tripping. Can you fix it?", "Yes. Tripping is often caused by a faulty appliance, a water leak into wiring, an overloaded circuit or a worn RCCB. We test each circuit, find the cause and fix it safely."),
-  ("Can you install a new power point for my aircond?", "Yes. New aircond units should have a dedicated power line with the correct cable size and breaker. We can do the wiring and installation together in one visit."),
+ "Pricing & installation": [
+  ("What do your prices include?", "Prices are per unit. Chemical wash covers dismantling, chemical cleaning of the coil, blower and drain tray, and a test run. Installation prices are for a standard installation; materials and any extra work, such as longer piping, are confirmed in your quotation before we start."),
+  ("How long does installation take?", "A standard wall-mounted unit usually takes 2 to 4 hours, including bracket, piping, drainage and a test run. Longer piping runs or multiple units take longer, and we will tell you the expected time before we start."),
+  ("Can you relocate my aircond when I move house?", "Yes. We pump down the gas, remove the indoor and outdoor units safely and reinstall them at your new location or a new spot in the same home."),
  ],
- "Booking & service": [
-  ("Do you serve commercial properties?", "Yes. We work with offices, shops, restaurants, clinics and condominium management, including multi-unit servicing and maintenance schedules."),
+ "Commercial & VRV/VRF": [
+  ("Do you offer maintenance contracts for businesses?", "Yes. We set up monthly or quarterly maintenance schedules for offices, factories, hotels, schools, shops and restaurants, with service records for every unit."),
+  ("Can you work outside business hours?", "Yes. For offices, hotels and schools we can schedule work before or after operating hours, or during holidays, to keep disruption to a minimum."),
+ ],
+ "Booking": [
   ("How do I get a quotation?", "The fastest way is WhatsApp. Send your location, unit type and horsepower, quantity and a short description or photo of the problem, and we will reply with a free quotation."),
-  ("Which areas do you cover?", "We cover Kuala Lumpur and Selangor, including Petaling Jaya, Shah Alam, Subang Jaya, Klang, Puchong, Cheras and Kajang. Ask us on WhatsApp if your area is not listed."),
+  ("Which areas do you cover?", "We cover Kuala Lumpur and Selangor, including Petaling Jaya, Shah Alam, Subang Jaya, Klang, Puchong, Cheras, Kajang and surrounding areas. Ask us on WhatsApp if your area is not listed."),
  ],
 }
 
@@ -148,42 +210,84 @@ REVIEWS = [  # placeholder reviews: replace with real Google reviews
  ("C", "#E58A00", "Highly recommended."),
 ]
 
-GALLERY = [  # file, title, caption, category
- ("after-wash.svg", "Chemical wash result", "Coil cleaned, airflow restored", "wash"),
- ("before-wash.svg", "Before chemical wash", "Dirt and mould on the coil", "wash"),
- ("installation.svg", "Wall-mounted installation", "Neat trunking and outdoor unit", "install"),
- ("outdoor.svg", "Outdoor units", "Condensers on a rooftop bracket", "install"),
- ("electrical.svg", "DB board upgrade", "New breakers and RCCB", "electrical"),
- ("lighting.svg", "Lighting installation", "Ceiling lights and switches", "electrical"),
- ("completed.svg", "Living room unit", "Completed residential job", "done"),
- ("commercial.svg", "Office cassette units", "Completed commercial job", "done"),
+GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-<w>.webp (widths in PHOTO_WIDTHS)
+ ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
+ ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
+ ("job-office-cassette", "Office cassette service", "Floor covered, unit serviced during office hours", "commercial"),
+ ("job-dirty-wall-unit", "Before cleaning: wall-mounted unit", "Dirty coil and stains from a blocked drain", "wash"),
+ ("job-clean-coil", "After cleaning: wall-mounted coil", "Coil washed bright and clean", "wash"),
+ ("job-cassette-wash-pharmacy", "Cassette chemical wash", "Wash bag fitted in a pharmacy, shelves covered", "commercial"),
+ ("job-overhaul-3", "Chemical overhaul", "Unit fully stripped: blower, coil, casing and louvre", "overhaul"),
+ ("job-overhaul-2", "Chemical overhaul, parts washed", "Every part cleaned before reassembly", "overhaul"),
+ ("job-overhaul-1", "Chemical overhaul, unit dismantled", "Filters, coil and blower removed for deep cleaning", "overhaul"),
+ ("job-dirty-cassette-coil", "Before cleaning: cassette coil", "Dust and mould built up on the coil", "wash"),
+ ("job-dirty-cassette-blower", "Before cleaning: cassette blower", "Grime on the fan and drain tray", "wash"),
+ ("job-dirty-drain-tray", "Before cleaning: cassette drain tray", "Sludge and dirty water in the tray", "wash"),
+ ("job-cassette-store", "Cassette unit service", "Ceiling cassette serviced in a retail store", "commercial"),
+ ("job-cassette-tray-removed", "Cassette drain tray removed", "Taken down for a full wash on site", "commercial"),
+ ("job-multi-unit-balcony", "Multi-unit maintenance", "Row of condensers checked in one visit", "commercial"),
+ ("job-vacuum-pump", "Vacuum and pressure test", "Vacuum pump and gauges on a new Daikin install", "install"),
+ ("job-install-indoor", "Wall-mounted unit installed", "New indoor unit, neat and level", "install"),
+ ("job-install-outdoor", "Outdoor unit installed", "Condenser on a wall bracket", "install"),
+ ("job-outdoor-high-ladder", "High outdoor unit service", "Double-storey condenser reached safely", "done"),
+ ("job-outdoor-repair", "Outdoor unit repair", "Daikin R32 condenser at a shoplot", "done"),
+ ("job-gauge-check", "Pressure and current check", "Gauges and clamp meter for accurate diagnosis", "done"),
 ]
 
 NAV = [("index.html", "Home"), ("about.html", "About Us"), ("aircond-services.html", "Aircond Services"),
-       ("electrical-services.html", "Electrical Services"), ("gallery.html", "Gallery"), ("reviews.html", "Reviews"),
+       ("pricing.html", "Pricing"), ("gallery.html", "Gallery"), ("reviews.html", "Reviews"),
        ("faq.html", "FAQ"), ("contact.html", "Contact")]
 
 # ------------------------------------------------------------------ schema
+def absu(path=""):
+    return f"{SITE_URL}/{path}" if SITE_URL else path
+
+def offer(name, price=None):
+    o = {"@type": "Offer", "itemOffered": {"@type": "Service", "name": name, "serviceType": "Air conditioning service",
+                                            "areaServed": ["Kuala Lumpur", "Selangor"]}}
+    if price is not None:
+        o.update({"price": str(price), "priceCurrency": "MYR"})
+    return o
+
 def business_schema():
+    offers = [offer(f"Aircond Chemical Wash ({k})", v) for k, v in PRICES["Chemical Wash"]]
+    offers += [offer(f"Aircond Installation {k}", v) for k, v in PRICES["Installation"]]
+    offers += [offer(s[2]) for s in SERVICES if s[0] not in ("chemical-wash", "installation")]
     d = {
         "@context": "https://schema.org",
-        "@type": ["HVACBusiness", "Electrician"],
+        "@type": "HVACBusiness",
+        "@id": absu("#business"),
         "name": BIZ,
+        "alternateName": "QHC Aircond",
+        "description": "Aircond service, chemical wash, installation, repair, gas top up and VRV/VRF service in Kuala Lumpur and Selangor.",
         "telephone": PHONE_TEL,
         "email": EMAIL,
-        "image": "assets/img/og-image.svg",
-        "priceRange": "RM",
+        "url": absu(""),
+        "logo": absu("assets/img/logo.png"),
+        "image": absu("assets/img/og-image.png"),
+        "priceRange": "RM85 - RM280",
+        "currenciesAccepted": "MYR",
         "identifier": {"@type": "PropertyValue", "name": "SSM", "value": SSM},
-        "address": {"@type": "PostalAddress", "addressRegion": "Kuala Lumpur", "addressCountry": "MY"},
-        "areaServed": [{"@type": "City", "name": a} for a in AREAS],
+        "address": {"@type": "PostalAddress", "addressLocality": "Kuala Lumpur", "addressRegion": "Kuala Lumpur", "addressCountry": "MY"},
+        "areaServed": [{"@type": "State", "name": "Kuala Lumpur"}, {"@type": "State", "name": "Selangor"}]
+                      + [{"@type": "City", "name": a} for a in AREAS[2:]],
         "openingHours": HOURS_SCHEMA,
+        "contactPoint": {"@type": "ContactPoint", "telephone": PHONE_TEL, "contactType": "customer service",
+                         "areaServed": "MY", "availableLanguage": ["en", "ms", "zh"]},
         "sameAs": [f"https://wa.me/{WA_NUM}"],
-        "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Aircond & Electrical Services",
-                            "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s[2]}} for s in SERVICES]},
+        "knowsAbout": ["Aircond service", "Aircond chemical wash", "Aircond installation", "Aircond repair", "VRV aircond service", "VRF aircond service", "Commercial aircond maintenance"],
+        "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Aircond Services", "itemListElement": offers},
     }
-    if SITE_URL:
-        d["url"] = SITE_URL
     return d
+
+def website_schema():
+    return {"@context": "https://schema.org", "@type": "WebSite", "name": BIZ, "url": absu(""), "inLanguage": "en-MY",
+            "publisher": {"@id": absu("#business")}}
+
+def crumb_schema(page, name):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": absu("")},
+        {"@type": "ListItem", "position": 2, "name": name, "item": absu(page)}]}
 
 def faq_schema(items):
     return {"@context": "https://schema.org", "@type": "FAQPage",
@@ -191,7 +295,9 @@ def faq_schema(items):
 
 # ------------------------------------------------------------------ layout
 def head(title, desc, page, schemas):
-    canon = f'<link rel="canonical" href="{SITE_URL}/{"" if page == "index.html" else page}">' if SITE_URL else ""
+    url = absu("" if page == "index.html" else page)
+    canon = f'<link rel="canonical" href="{url}">' if SITE_URL else ""
+    preload = (f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset("job-outdoor-service")}" imagesizes="(min-width:1000px) 480px, 92vw" fetchpriority="high">\n' if page == "index.html" else "")
     ld = "".join(f'<script type="application/ld+json">{json.dumps(s, ensure_ascii=False)}</script>' for s in schemas)
     return f"""<!doctype html>
 <html lang="en-MY">
@@ -201,26 +307,34 @@ def head(title, desc, page, schemas):
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0B2A4A">
+<meta name="geo.region" content="MY-14">
+<meta name="geo.placename" content="Kuala Lumpur">
 {canon}
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_MY">
 <meta property="og:site_name" content="{esc(BIZ)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="assets/img/og-image.svg">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{absu('assets/img/og-image.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="QHC Aircond Services, aircond service in Kuala Lumpur and Selangor">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{absu('assets/img/og-image.png')}">
+<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+{preload}<link rel="stylesheet" href="assets/css/style.css">
 {ld}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="loader" aria-hidden="true"><div class="loader-in">
-<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/><g class="fan" fill="#1EA7E1"><path d="M36 32c-2-10 0-20 8-22 6 2 2 12-8 22zM40 36c10-2 20 0 22 8-2 6-12 2-22-8zM36 40c2 10 0 20-8 22-6-2-2-12 8-22zM32 36c-10 2-20 0-22-8 2-6 12-2 22 8z"/><circle cx="36" cy="36" r="4" fill="#FFB400"/></g></svg>
-<span>QHC Aircond &amp; Electrical</span><div class="loader-bar"><i></i></div></div></div>
 """
 
 def header(page):
@@ -228,7 +342,7 @@ def header(page):
     items = "".join(f'<li><a href="{h}"{cur if h == page else ""}>{t}</a></li>' for h, t in NAV)
     return f"""<header class="nav">
 <div class="nav-in">
-<a class="brand" href="index.html" aria-label="QHC Aircond and Electrical, home">{LOGO}<span><b>QHC</b><small>Aircond &amp; Electrical Service</small></span></a>
+<a class="brand" href="index.html">{LOGO_IMG}<span><b>QHC</b><small>Aircond Services</small></span></a>
 <nav aria-label="Main"><ul class="links">{items}</ul></nav>
 <a class="btn btn-wa nav-cta" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp</a>
 <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">{ic("menu")}</button>
@@ -238,23 +352,24 @@ def header(page):
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-glass" href="tel:{PHONE_TEL}">{ic("phone")}{PHONE_DISPLAY}</a></div></div>
 """
 
-def cta_band(title="Need your aircond or wiring fixed this week?", sub="Send us a WhatsApp with your location and problem. Free quotation, fast reply."):
+def cta_band(title="Aircond not cold? Get it fixed this week.", sub="Send us a WhatsApp with your location and unit type. Free quotation, fast reply."):
     return f"""<section class="band cta"><div class="wrap cta-in rv">
 <div><h2>{title}</h2><p>{sub}</p></div>
 <div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="tel:{PHONE_TEL}">{ic("phone")}Call {PHONE_DISPLAY}</a></div>
 </div></section>"""
 
 def footer():
-    svc = "".join(f'<li><a href="{s[6]}">{s[2]}</a></li>' for s in SERVICES[:6])
+    svc = "".join(f'<li><a href="aircond-services.html#{s[0]}">{s[2]}</a></li>' for s in SERVICES if s[0] in
+                  ("aircond-service", "chemical-wash", "installation", "repair", "gas-top-up", "vrv-service", "vrf-service", "commercial-maintenance"))
     pages = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in NAV)
     return f"""<footer class="foot">
 <div class="wrap foot-grid">
-<div><a class="brand" href="index.html">{LOGO}<span><b>QHC</b><small>Aircond &amp; Electrical Service</small></span></a>
-<p>Professional aircond and electrical services for homes and businesses across Kuala Lumpur and Selangor.</p>
+<div><a class="brand" href="index.html">{LOGO_IMG}<span><b>QHC</b><small>Aircond Services</small></span></a>
+<p>Professional aircond service, chemical wash, installation, repair and VRV/VRF maintenance for homes and businesses across Kuala Lumpur and Selangor.</p>
 <p style="margin-top:12px">{BIZ}<br>SSM: {SSM}</p></div>
-<div><h4>Services</h4><ul>{svc}</ul></div>
-<div><h4>Pages</h4><ul>{pages}</ul></div>
-<div><h4>Get in touch</h4><ul class="foot-c">
+<div><h2>Services</h2><ul>{svc}</ul></div>
+<div><h2>Pages</h2><ul>{pages}</ul></div>
+<div><h2>Get in touch</h2><ul class="foot-c">
 <li>{ic("wa")}<a href="{wa()}" target="_blank" rel="noopener">WhatsApp {PHONE_DISPLAY}</a></li>
 <li>{ic("phone")}<a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a></li>
 <li>{ic("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
@@ -262,7 +377,7 @@ def footer():
 <li>{ic("pin")}<span>Kuala Lumpur &amp; Selangor</span></li>
 </ul></div>
 </div>
-<div class="wrap foot-bot"><span>&copy; <span data-year>2026</span> {BIZ}. All rights reserved.</span><span>Aircond installation, chemical wash, repair, gas top up and electrical services in KL &amp; Selangor.</span></div>
+<div class="wrap foot-bot"><span>&copy; <span data-year>2026</span> {BIZ} (SSM {SSM}). All rights reserved.</span><span>Aircond service, chemical wash, installation, repair and VRV/VRF service in Kuala Lumpur &amp; Selangor.</span></div>
 </footer>
 <div class="fab">
 <button class="f-top" aria-label="Back to top">{ic("up")}</button>
@@ -275,52 +390,67 @@ def footer():
 </html>
 """
 
-def page_hero(title, sub, crumb, img="hero.svg"):
+def page_hero(title, sub, crumb, img="hero.svg", second=("contact.html#quote", "Get Free Quote")):
     return f"""<section class="phero">
-<div class="hero-bg"><img src="assets/img/{img}" alt="" fetchpriority="high"></div>
+<div class="hero-bg"><img src="assets/img/{img}" alt="" fetchpriority="high" width="1600" height="1000"></div>
 <div class="phero-in">
 <ol class="crumbs"><li><a href="index.html">Home</a></li><li aria-current="page">{crumb}</li></ol>
 <h1>{title}</h1><p>{sub}</p>
-<div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-glass" href="contact.html#quote">Get Free Quote</a></div>
+<div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-glass" href="{second[0]}">{second[1]}</a></div>
 </div></section>"""
 
 # ------------------------------------------------------------------ sections
-def sec_services(full_link=True):
-    cards = ""
-    for i, (k, icon, t, d, kind, tag, href) in enumerate(SERVICES):
-        tg = f'<span class="tag">{tag}</span>' if tag else ""
-        cards += f"""<article class="svc{' el' if kind == 'el' else ''} rv d{i % 4}">{tg}
-<div class="ic">{ic(icon)}</div><h3>{t}</h3><p>{d}</p>
-<a class="more" href="{wa(f'Hi QHC, I would like a quote for {t}.')}" target="_blank" rel="noopener">Get a quote {ic("arrow")}</a></article>"""
+def svc_card(s, i):
+    key, icon, t, d, grp, tag, price = s[:7]
+    tg = f'<span class="tag">{tag}</span>' if tag else ""
+    pr = f'<a class="price-pill" href="pricing.html">{price}</a>' if price else ""
+    return f"""<article class="svc rv d{i % 3}">{tg}
+<div class="ic">{ic(icon)}</div><h3><a href="aircond-services.html#{key}">{t}</a></h3><p>{d}</p>{pr}
+<a class="more" href="{wa(f'Hi QHC, I would like a quote for {t}.')}" target="_blank" rel="noopener">WhatsApp for a quote {ic("arrow")}</a></article>"""
+
+def sec_services():
+    cards = "".join(svc_card(s, i) for i, s in enumerate(SVC_HOME))
     return f"""<section class="band" id="services"><div class="wrap">
-<div class="head center rv"><span class="kicker">{ic("fan")} Our services</span><h2>Everything your aircond and wiring need, done properly</h2>
-<p>One trusted team for installation, cleaning, repair and electrical work, for homes, offices and shops.</p></div>
-<div class="grid g4">{cards}</div>
-<div class="center-cta rv"><a class="btn btn-navy" href="aircond-services.html">Aircond services</a><a class="btn btn-line" href="electrical-services.html">Electrical services</a></div>
+<div class="head center rv"><span class="kicker">{ic("fan")} Our aircond services</span><h2>Complete aircond care for homes in KL &amp; Selangor</h2>
+<p>Servicing, chemical wash, installation and repair for every major brand. Clear prices, tested in front of you.</p></div>
+<div class="grid g3">{cards}</div>
+<div class="center-cta rv"><a class="btn btn-navy" href="aircond-services.html">All aircond services</a><a class="btn btn-line" href="pricing.html">{ic("tag")}See our prices</a></div>
+</div></section>"""
+
+def sec_commercial():
+    vrv = "".join(f"""<div class="glass vrv-card rv d{i}"><div class="ic">{ic(s[1])}</div><div><h3>{s[2]}</h3><p>{s[3]}</p></div></div>""" for i, s in enumerate(SVC_COMM[:2]))
+    sectors = "".join(f'<a class="sector rv d{i % 4}" href="aircond-services.html#{s[0]}">{ic(s[1])}<span>{s[2].replace(" Aircond Service", "").replace("Commercial Aircond Maintenance", "Maintenance Contracts")}</span></a>' for i, s in enumerate(SVC_COMM[2:]))
+    return f"""<section class="band dark why" id="commercial"><div class="wrap comm">
+<div class="comm-copy"><div class="head rv"><span class="kicker">{ic("vrv")} Commercial VRV / VRF solutions</span><h2>Aircond maintenance for offices, factories, hotels and schools</h2>
+<p>Planned maintenance, fast breakdown response and VRV / VRF expertise for businesses across Kuala Lumpur and Selangor, scheduled around your operating hours.</p></div>
+<div class="vrv-grid">{vrv}</div>
+<div class="sectors">{sectors}</div>
+<div class="btns rv"><a class="btn btn-wa" href="{wa('Hi QHC, I would like a quotation for commercial aircond maintenance (VRV/VRF).')}" target="_blank" rel="noopener">{ic("wa")}Request a site visit</a><a class="btn btn-glass" href="aircond-services.html#commercial">Commercial services</a></div></div>
+<div class="comm-media rv d1">{pic("job-cassette-store", "QHC technician servicing a ceiling cassette aircond in a retail store", "(min-width:960px) 40vw, 92vw")}</div>
 </div></section>"""
 
 def sec_why():
     cards = "".join(f'<div class="glass why-card rv d{i % 4}"><div class="ic">{ic(icn)}</div><h3>{t}</h3><p>{d}</p></div>' for i, (icn, t, d) in enumerate(WHY))
     return f"""<section class="band dark why"><div class="wrap">
-<div class="head center rv"><span class="kicker">{ic("shield")} Why choose QHC</span><h2>The standard you expect from a bigger company, with a local team's care</h2></div>
+<div class="head center rv"><span class="kicker">{ic("shield")} Why choose QHC</span><h2>The aircond specialist KL &amp; Selangor homes and businesses trust</h2></div>
 <div class="grid g4">{cards}</div></div></section>"""
 
 def ba_slider():
     return f"""<div class="ba rv">
-<img class="before" src="assets/img/before-wash.svg" alt="Aircond coil before chemical wash, covered in dirt and mould" loading="lazy">
-<img class="after" src="assets/img/after-wash.svg" alt="The same aircond coil after chemical wash, clean and bright" loading="lazy">
+<img class="before" src="assets/img/before-wash.svg" alt="Aircond coil before chemical wash, covered in dirt and mould" loading="lazy" width="1200" height="900">
+<img class="after" src="assets/img/after-wash.svg" alt="The same aircond coil after chemical wash, clean and bright" loading="lazy" width="1200" height="900">
 <span class="sample">Sample image</span>
 <span class="lbl l">Before</span><span class="lbl r">After</span><span class="handle"></span>
 <input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after chemical wash">
 </div>"""
 
 def sec_gallery():
-    items = "".join(f"""<figure class="car-item"><span class="sample">Sample</span><img src="assets/img/{f}" alt="{t}" loading="lazy"><figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
-                    for f, t, c, _ in GALLERY if f != "before-wash.svg")
+    items = "".join(f"""<figure class="car-item">{badge(f)}{pic(f, t, "(min-width:900px) 300px, 78vw")}<figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
+                    for f, t, c, _ in GALLERY[:10])
     return f"""<section class="band soft" id="gallery"><div class="wrap">
-<div class="head rv"><span class="kicker">{ic("spark")} Before &amp; after</span><h2>See the difference a proper chemical wash makes</h2></div>
+<div class="head rv"><span class="kicker">{ic("spark")} Before &amp; after</span><h2>Aircond chemical wash: see the difference</h2></div>
 <div class="gal">{ba_slider()}
-<div class="gal-side rv d1"><h3>Real results, not promises</h3><p>Drag the slider to compare. Below are installation, electrical and completed projects from across KL and Selangor.</p>
+<div class="gal-side rv d1"><h3>Real results, not promises</h3><p>Drag the slider to compare. Below are installation, VRV/VRF and completed aircond projects from across KL and Selangor.</p>
 <div class="car"><div class="car-track" aria-label="Project photos">{items}</div>
 <div class="car-nav" style="margin-top:14px"><button data-prev aria-label="Previous photo">{ic("left")}</button><button data-next aria-label="Next photo">{ic("right")}</button><a href="gallery.html">View full gallery →</a></div></div>
 </div></div></div></section>"""
@@ -365,13 +495,17 @@ def map_svg():
 
 def sec_areas():
     chips = "".join(f'<button class="chip" data-area="{a}" aria-pressed="{"true" if a == "Kuala Lumpur" else "false"}">{ic("pin")}{a}</button>' for a in AREAS)
+    kl = ", ".join(AREAS_KL); sel = ", ".join(AREAS_SEL)
     return f"""<section class="band" id="areas"><div class="wrap areas">
 <div class="map rv">{map_svg()}<div class="map-legend"><span>Tap a town to check coverage</span><span>Klang Valley</span></div></div>
-<div class="rv d1"><div class="head" style="margin-bottom:0"><span class="kicker">{ic("pin")} Service areas</span><h2>Serving homes and businesses across KL &amp; Selangor</h2>
+<div class="rv d1"><div class="head" style="margin-bottom:0"><span class="kicker">{ic("pin")} Service areas</span><h2>Aircond service across Kuala Lumpur &amp; Selangor</h2>
 <p>Our technicians cover the whole Klang Valley every day. Pick your area to book a visit.</p></div>
 <div class="chips">{chips}</div>
+<div class="area-cols">
+<div><h3>Aircond Service Kuala Lumpur</h3><p>{kl} and all of KL.</p></div>
+<div><h3>Aircond Service Selangor</h3><p>{sel} and nearby towns.</p></div></div>
 <div class="area-note"><p data-area-text>Yes, we serve Kuala Lumpur. Same-day slots when available.</p>
-<a class="btn btn-wa" data-area-link href="{wa('Hi QHC, I need aircond/electrical service in Kuala Lumpur. Is there a slot available?')}" target="_blank" rel="noopener">{ic("wa")}Book this area</a></div>
+<a class="btn btn-wa" data-area-link href="{wa('Hi QHC, I need aircond service in Kuala Lumpur. Is there a slot available?')}" target="_blank" rel="noopener">{ic("wa")}Book this area</a></div>
 </div></div></section>"""
 
 def review_cards():
@@ -384,7 +518,7 @@ def review_cards():
 
 def sec_reviews():
     return f"""<section class="band soft" id="reviews"><div class="wrap">
-<div class="rv-top"><div class="head rv"><span class="kicker">{ic("star")} Customer reviews</span><h2>What our customers say</h2><p>Trusted by 500+ happy customers across Kuala Lumpur and Selangor.</p></div>
+<div class="rv-top"><div class="head rv"><span class="kicker">{ic("star")} Customer reviews</span><h2>What our customers say</h2><p>Feedback from homes and businesses across Kuala Lumpur and Selangor.</p></div>
 <div class="gbadge rv d1">{GOOGLE}<div><b>★★★★★ Google Reviews</b><small>Read and leave reviews on Google</small></div></div></div>
 <div class="grid g3">{review_cards()}</div>
 <div class="center-cta rv"><a class="btn btn-navy" href="reviews.html">See all reviews</a></div>
@@ -403,8 +537,8 @@ def acc(items, open_first=True):
 
 def sec_faq():
     return f"""<section class="band" id="faq"><div class="wrap faq-wrap">
-<div class="faq-aside rv"><div class="head"><span class="kicker">{ic("chat")} FAQ</span><h2>Questions we hear every day</h2><p>Can't find your answer? Our team replies fast on WhatsApp.</p></div>
-<div class="help"><b>Still have a question?</b><p>Send a photo of your unit or DB board and we'll tell you what it needs.</p><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}Ask on WhatsApp</a></div></div>
+<div class="faq-aside rv"><div class="head"><span class="kicker">{ic("chat")} FAQ</span><h2>Aircond questions we hear every day</h2><p>Can't find your answer? Our team replies fast on WhatsApp.</p></div>
+<div class="help"><b>Still have a question?</b><p>Send a photo of your unit and we'll tell you what it needs.</p><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}Ask on WhatsApp</a></div></div>
 <div class="acc rv d1">{acc(FAQ_HOME)}<p style="margin-top:8px"><a href="faq.html" style="color:var(--sky);font-weight:700;text-decoration:none">See all FAQs →</a></p></div>
 </div></section>"""
 
@@ -422,7 +556,7 @@ def quote_form():
     opts = "".join(f"<option>{s[2]}</option>" for s in SERVICES) + "<option>Other</option>"
     areas = "".join(f"<option>{a}</option>" for a in AREAS) + "<option>Other area</option>"
     return f"""<form class="form" data-wa id="quote" novalidate>
-<h3>Get a free quote</h3><p>Fill this in and it opens WhatsApp with your details ready to send.</p>
+<h2>Get a free quote</h2><p>Fill this in and it opens WhatsApp with your details ready to send.</p>
 <div class="frow"><div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required placeholder="Your name"></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required placeholder="012-345 6789"></div></div>
 <div class="frow"><div class="field"><label for="f-service">Service</label><select id="f-service" name="service">{opts}</select></div>
@@ -446,166 +580,175 @@ def sec_contact():
 
 # ------------------------------------------------------------------ pages
 def home():
+    wash_from = PRICES["Chemical Wash"][0][1]; inst_from = PRICES["Installation"][0][1]
+    flakes = "".join(f'<i style="--x:{x}%;--d:{d}s;--t:{t}s;--s:{sz}px"></i>' for x, d, t, sz in
+                     ((8, 0, 14, 10), (18, 3, 18, 7), (31, 6, 16, 12), (44, 1.5, 20, 8), (56, 8, 15, 11), (63, 4, 19, 6),
+                      (72, 10, 17, 9), (81, 2.5, 21, 13), (90, 7, 16, 7), (96, 5, 18, 10)))
+    airflow = "".join(f'<path d="M-40 {y} C 260 {y-60}, 520 {y+60}, 820 {y} S 1380 {y-50}, 1680 {y}" style="--o:{o}s"/>' for y, o in ((180, 0), (260, 1.2), (340, 2.4), (420, 3.6)))
     hero = f"""<section class="hero">
-<div class="hero-bg"><img src="assets/img/hero.svg" alt="QHC technician servicing a wall-mounted air conditioner" fetchpriority="high"></div>
+<div class="hero-fx" aria-hidden="true"><svg class="airflow" viewBox="0 0 1600 600" preserveAspectRatio="none">{airflow}</svg><div class="flakes">{flakes}</div></div>
 <div class="hero-in"><div class="hero-copy">
-<span class="pill"><span class="dot"></span>Same-day service across KL &amp; Selangor</span>
-<h1>Professional Aircond &amp; Electrical Services in <em>Kuala Lumpur &amp; Selangor</em></h1>
-<div class="sub"><strong>Installation • Chemical Wash • Repair • Electrical Services</strong><span>Fast Response • Professional Technicians • Residential &amp; Commercial</span></div>
-<div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="contact.html#quote">Get Free Quote {ic("arrow")}</a></div>
+<span class="pill"><span class="dot"></span>Same-day aircond service across KL &amp; Selangor</span>
+<h1>Aircond Service in <em>Kuala Lumpur &amp; Selangor</em></h1>
+<div class="sub"><strong>Chemical Wash from RM{wash_from} • Installation from RM{inst_from} • Repair • VRV/VRF</strong><span>Professional technicians • Clear prices • Homes, offices &amp; factories</span></div>
+<div class="btns"><a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}WhatsApp Now</a><a class="btn btn-amber" href="pricing.html">View Pricing {ic("arrow")}</a></div>
 <div class="hero-proof"><div class="avatars"><span style="background:#63C8F2">A</span><span style="background:#FFB400">S</span><span style="background:#fff">K</span><span style="background:#9FE3B5">M</span></div>
-<span><span class="stars">★★★★★</span><br>Trusted by 500+ happy customers</span></div>
-</div></div>
-<div class="hero-card"><b>Aircond not cold?</b><p>Send us a photo of your unit and your area. We reply with a price and the earliest slot.</p><a href="{wa('Hi QHC, my aircond is not cold. Can you check it?')}" target="_blank" rel="noopener">Get help on WhatsApp →</a></div>
+<span><span class="stars">★★★★★</span><br>Trusted by homes &amp; businesses in KL &amp; Selangor</span></div>
+</div>
+<figure class="hero-photo">{pic("job-outdoor-service", "QHC technician checking aircond gas pressure on a Daikin outdoor unit", "(min-width:1000px) 480px, 92vw", lazy=False)}
+<figcaption class="hero-card"><b>Aircond not cold?</b><p>Send us a photo of your unit and your area. We reply with a price and the earliest slot.</p><a href="{wa('Hi QHC, my aircond is not cold. Can you check it?')}" target="_blank" rel="noopener">Get help on WhatsApp →</a></figcaption></figure>
+</div>
 </section>
 <section class="trust" aria-label="Why customers trust QHC"><div class="trust-in rv">
-<div class="trust-item big"><span class="ic">{ic("star")}</span><div><b><span class="star">★</span><span data-count="500">500</span>+</b><small>Happy customers</small></div></div>
-<div class="trust-item"><span class="ic">{ic("tech")}</span><div><b>Professional Team</b><small>Trained technicians</small></div></div>
+<div class="trust-item big"><span class="ic">{ic("star")}</span><div><b>RM85</b><small>Chemical wash from</small></div></div>
+<div class="trust-item"><span class="ic">{ic("tech")}</span><div><b>Professional Team</b><small>Trained aircond technicians</small></div></div>
 <div class="trust-item"><span class="ic">{ic("fast")}</span><div><b>Same Day Service</b><small>When slots allow</small></div></div>
-<div class="trust-item"><span class="ic">{ic("building")}</span><div><b>Residential &amp; Commercial</b><small>Homes to offices</small></div></div>
-<div class="trust-item"><span class="ic">{ic("shield")}</span><div><b>Quality Guaranteed</b><small>Warranty available</small></div></div>
+<div class="trust-item"><span class="ic">{ic("vrv")}</span><div><b>VRV / VRF Experts</b><small>Commercial systems</small></div></div>
+<div class="trust-item"><span class="ic">{ic("id")}</span><div><b>SSM Registered</b><small>{SSM}</small></div></div>
 </div></section>"""
-    body = hero + sec_services() + sec_why() + sec_gallery() + sec_areas() + sec_reviews() + sec_process() + sec_faq() + sec_contact() + cta_band()
-    return ("index.html", "QHC Aircond & Electrical | Aircond Service KL & Selangor",
-            "Aircond installation, chemical wash, repair, gas top up and electrical services in Kuala Lumpur & Selangor. Same-day service. WhatsApp +60 11-2119 4462 for a free quote.",
-            body, [business_schema(), faq_schema(FAQ_HOME)])
+    body = hero + sec_why() + sec_services() + sec_commercial() + sec_areas() + sec_gallery() + sec_reviews() + sec_faq() + sec_contact()
+    return ("index.html", "Aircond Service Kuala Lumpur & Selangor | From RM85 | QHC",
+            f"Aircond service in Kuala Lumpur & Selangor: chemical wash from RM{wash_from}, installation from RM{inst_from}, repair, gas top up and VRV/VRF service. WhatsApp +60 11-2119 4462.",
+            body, [business_schema(), website_schema(), faq_schema(FAQ_HOME)])
 
 def about():
     facts = f"""<div class="facts">
-<div class="fact glass"><b><span data-count="500">500</span><sup>+</sup></b><span>Happy customers</span></div>
-<div class="fact glass"><b><span data-count="9">9</span></b><span>Areas covered daily</span></div>
-<div class="fact glass"><b><span data-count="8">8</span></b><span>Core services</span></div>
-<div class="fact glass"><b>2<sup>in</sup>1</b><span>Aircond + electrical, one team</span></div></div>"""
+<div class="fact glass"><b>RM195</b><span>Installation from</span></div>
+<div class="fact glass"><b><span data-count="16">16</span></b><span>Aircond services</span></div>
+<div class="fact glass"><b>2</b><span>States covered: KL &amp; Selangor</span></div>
+<div class="fact glass"><b>RM85</b><span>Chemical wash from</span></div></div>"""
     values = "".join(f'<li>{ic("checkc")}<span><b>{t}.</b> {d}</span></li>' for _, t, d in WHY[:6])
-    body = page_hero("A local team built to deliver big-company standards", "QHC Aircond &amp; Electrical Service Enterprise keeps homes and businesses across Kuala Lumpur and Selangor cool, powered and safe.", "About Us")
+    body = page_hero("A dedicated aircond team for KL &amp; Selangor", "QHC Aircond Services Enterprise keeps homes and businesses across Kuala Lumpur and Selangor cool, clean and comfortable.", "About Us")
     body += f"""<section class="band"><div class="wrap split">
-<div class="media rv"><span class="sample">Sample image</span><img src="assets/img/completed.svg" alt="A completed residential aircond installation by QHC" loading="lazy"></div>
-<div class="prose rv d1"><span class="kicker">{ic("id")} Who we are</span><h2>Aircond and electrical specialists, under one roof</h2>
-<p>{BIZ} (SSM {SSM}) is a Malaysian service company focused on two things that matter in our climate: air conditioning that keeps you comfortable and electrical systems you can rely on.</p>
-<p>Because we handle both, we can install a new unit and run its dedicated power line in the same visit, or trace whether a fault is in the aircond or the wiring without calling a second contractor.</p>
+<div class="media rv">{pic("job-chemical-wash", "QHC technician doing an aircond chemical wash in a bedroom in Kuala Lumpur", "(min-width:900px) 45vw, 92vw")}</div>
+<div class="prose rv d1"><span class="kicker">{ic("id")} Who we are</span><h2>Air conditioning specialists, and nothing else</h2>
+<p>{BIZ} (SSM {SSM}) is a Malaysian company that focuses on one thing: air conditioning. From a single bedroom unit to VRV and VRF systems in commercial buildings, aircond is all we do.</p>
+<p>That focus means our technicians know the common faults of every major brand, carry the right parts and tools, and give you an honest price before any work starts.</p>
 <ul class="ticks">{values}</ul></div></div></section>
 <section class="band dark why"><div class="wrap"><div class="head rv"><span class="kicker">{ic("star")} QHC in numbers</span><h2>Growing through word of mouth</h2></div><div class="rv">{facts}</div></div></section>
 <section class="band"><div class="wrap split rev">
-<div class="media rv"><span class="sample">Sample image</span><img src="assets/img/commercial.svg" alt="Commercial cassette aircond units in an office" loading="lazy"></div>
+<div class="media rv">{pic("job-office-cassette", "QHC technician servicing a ceiling cassette aircond in an open-plan office", "(min-width:900px) 45vw, 92vw")}</div>
 <div class="prose rv d1"><span class="kicker">{ic("building")} Who we serve</span><h2>Residential and commercial clients</h2>
-<p>From a single bedroom unit in a condo to multiple cassette units in an office or restaurant, we scale our team to the job.</p>
-<ul class="ticks two"><li>{ic("check")}Homes &amp; condominiums</li><li>{ic("check")}Landed houses</li><li>{ic("check")}Offices</li><li>{ic("check")}Shops &amp; restaurants</li><li>{ic("check")}Clinics</li><li>{ic("check")}Property management</li></ul>
-<div class="btns" style="margin-top:8px"><a class="btn btn-navy" href="aircond-services.html">Our services</a><a class="btn btn-line" href="contact.html">Contact us</a></div></div></div></section>"""
+<p>We scale our team to the job, from a condo bedroom to multi-storey VRV / VRF systems.</p>
+<ul class="ticks two"><li>{ic("check")}Homes &amp; condominiums</li><li>{ic("check")}Landed houses</li><li>{ic("check")}Offices</li><li>{ic("check")}Factories &amp; warehouses</li><li>{ic("check")}Hotels</li><li>{ic("check")}Schools</li><li>{ic("check")}Shops &amp; restaurants</li><li>{ic("check")}Property management</li></ul>
+<div class="btns" style="margin-top:8px"><a class="btn btn-navy" href="aircond-services.html">Our services</a><a class="btn btn-line" href="pricing.html">Our prices</a></div></div></div></section>"""
     body += sec_process(soft=True) + cta_band()
-    return ("about.html", "About QHC Aircond & Electrical | KL & Selangor",
-            "Learn about QHC Aircond & Electrical Service Enterprise (SSM JR0196399-P), aircond and electrical specialists serving Kuala Lumpur & Selangor.",
-            body, [business_schema()])
+    return ("about.html", "About QHC Aircond Services | Aircond Specialist KL & Selangor",
+            f"QHC Aircond Services Enterprise (SSM {SSM}) is an aircond specialist serving homes and businesses in Kuala Lumpur & Selangor, from chemical wash to VRV/VRF.",
+            body, [business_schema(), crumb_schema("about.html", "About Us")])
 
-def detail(anchor, icon, title, text, bullets, kind="ac"):
+def detail(s):
+    key, icon, title, text, grp, tag, price, bullets = s
     lis = "".join(f'<li>{ic("check")}{b}</li>' for b in bullets)
-    return f"""<article class="detail{' el' if kind == 'el' else ''} rv" id="{anchor}"><div class="ic">{ic(icon)}</div><div>
-<h3>{title}</h3><p>{text}</p><ul class="ticks two">{lis}</ul>
+    pr = f' <a class="price-pill" href="pricing.html">{price}</a>' if price else ""
+    return f"""<article class="detail rv" id="{key}"><div class="ic">{ic(icon)}</div><div>
+<h3>{title}{pr}</h3><p>{text}</p><ul class="ticks two">{lis}</ul>
 <div class="btns"><a class="btn btn-wa" href="{wa(f'Hi QHC, I would like a quote for {title}.')}" target="_blank" rel="noopener">{ic("wa")}Quote for {title.lower()}</a></div></div></article>"""
 
 def aircond():
-    blocks = [
-        detail("installation", "install", "Aircond Installation", "New unit installation or relocation, with neat work you won't mind looking at every day.",
-               ["Wall-mounted, cassette and ceiling units", "Copper piping with proper insulation", "Bracket and outdoor unit mounting", "Drainage routing and test", "Dedicated power point if needed", "Full test run and handover"]),
-        detail("chemical-wash", "wash", "Aircond Chemical Wash", "A deep clean that brings back cooling power and removes the source of bad smells.",
-               ["Indoor unit dismantled", "Coil chemically cleaned", "Blower wheel washed", "Drain tray and pipe cleared", "Filters and panels washed", "Performance check after"]),
-        detail("repair", "repair", "Aircond Repair", "Clear diagnosis first, then the fix. You approve the price before we replace any part.",
-               ["Not cold or weak airflow", "Water leaking indoors", "Noisy or vibrating unit", "Unit won't switch on", "PCB, capacitor and fan motor", "Remote and sensor faults"]),
-        detail("gas-top-up", "gas", "Gas Top Up", "We check for leaks before topping up, so the cooling lasts instead of fading again.",
-               ["Pressure reading", "Leak inspection", "R32, R410A and R22", "Top up to spec", "Temperature check", "Advice if a leak repair is needed"]),
-        detail("maintenance", "cal", "Maintenance &amp; General Service", "Regular servicing keeps units efficient and catches small problems early.",
-               ["Filter and panel cleaning", "Drain flush", "Electrical and gas check", "Every 3 to 6 months", "Reminders for your next service", "Multi-unit plans"]),
-        detail("commercial", "building", "Commercial Aircond Services", "Planned servicing and fast repairs for businesses that can't afford downtime.",
-               ["Offices and shops", "Restaurants and clinics", "Cassette and ducted units", "After-hours by arrangement", "Maintenance schedules", "Condo management jobs"]),
-    ]
     signs = [("temp", "Not cooling like before", "Usually a dirty coil or low gas."), ("drop", "Water dripping indoors", "Blocked drain or dirty tray."),
              ("smell", "Musty or bad smell", "Mould growing on coil and blower."), ("noise", "Rattling or loud noise", "Loose parts or failing fan motor."),
-             ("money", "Electricity bill going up", "A dirty unit works harder for less."), ("power", "Unit trips or won't start", "Electrical or PCB fault.")]
+             ("money", "Power bill going up", "A dirty unit works harder for less."), ("power", "Unit trips or won't start", "PCB, capacitor or sensor fault.")]
     sg = "".join(f'<div class="sign glass rv">{ic(i)}<div><b>{t}</b><span>{d}</span></div></div>' for i, t, d in signs)
-    body = page_hero("Aircond services in Kuala Lumpur &amp; Selangor", "Installation, chemical wash, repair, gas top up and maintenance for every major brand. Residential and commercial.", "Aircond Services", "installation.svg")
-    body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("fan")} Aircond services</span><h2>What we do</h2><p>Every job ends with a test run in front of you.</p></div><div class="grid" style="gap:18px">{"".join(blocks)}</div></div></section>'
+    jump = "".join(f'<a class="chip" href="#{s[0]}">{s[2]}</a>' for s in SERVICES)
+    body = page_hero("Aircond services in Kuala Lumpur &amp; Selangor", "Service, chemical wash, overhaul, installation, relocation, repair, gas top up and VRV/VRF maintenance for every major brand.", "Aircond Services", "installation.svg", ("pricing.html", "View Pricing"))
+    body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("fan")} Home &amp; residential</span><h2>Aircond service, repair &amp; installation</h2><p>Every job ends with a test run in front of you.</p></div>'
+    body += f'<nav class="chips jump rv" aria-label="Jump to a service">{jump}</nav>'
+    body += f'<div class="grid" style="gap:18px">{"".join(detail(s) for s in SVC_HOME)}</div></div></section>'
     body += f'<section class="band dark why"><div class="wrap"><div class="head rv"><span class="kicker">{ic("warn")} Warning signs</span><h2>When to call us</h2><p>Any of these means your unit needs attention soon.</p></div><div class="signs">{sg}</div></div></section>'
-    body += f'<section class="band soft"><div class="wrap"><div class="head rv"><span class="kicker">{ic("spark")} Chemical wash</span><h2>Before and after</h2></div><div style="max-width:860px">{ba_slider()}</div></div></section>'
+    body += f'<section class="band soft" id="commercial"><div class="wrap"><div class="head rv"><span class="kicker">{ic("vrv")} Commercial &amp; VRV / VRF</span><h2>Commercial aircond maintenance</h2><p>VRV and VRF servicing plus planned maintenance for offices, factories, hotels and schools across KL &amp; Selangor.</p></div>'
+    body += f'<div class="grid" style="gap:18px">{"".join(detail(s) for s in SVC_COMM)}</div></div></section>'
+    body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("spark")} Chemical wash</span><h2>Before and after</h2></div><div style="max-width:860px">{ba_slider()}</div></div></section>'
     body += cta_band("Book your aircond service today", "Tell us your unit brand, horsepower and quantity for a fast quotation.")
-    return ("aircond-services.html", "Aircond Installation, Chemical Wash & Repair | QHC KL & Selangor",
-            "Aircond installation, chemical wash, repair, gas top up and maintenance in Kuala Lumpur & Selangor. All major brands. WhatsApp QHC for a free quote.",
-            body, [business_schema()])
+    return ("aircond-services.html", "Aircond Repair, Installation & VRV/VRF Service KL | QHC",
+            "Aircond service, chemical wash, chemical overhaul, installation, relocation, repair, gas top up, water leakage repair and VRV/VRF service in Kuala Lumpur & Selangor.",
+            body, [business_schema(), crumb_schema("aircond-services.html", "Aircond Services")])
 
-def electrical_page():
-    blocks = [
-        detail("installation", "bolt", "Electrical Installation", "Safe, tidy wiring for new homes, renovations and new appliances.",
-               ["Power points and sockets", "Dedicated aircond power lines", "Lighting and switches", "Ceiling fans", "Water heaters", "Trunking and conduit"], "el"),
-        detail("repair", "plug", "Electrical Repair", "We find the fault properly instead of just resetting the breaker.",
-               ["Tripping DB or RCCB", "Short circuits", "Partial or no power", "Burnt sockets and switches", "Faulty wiring", "Appliance circuit checks"], "el"),
-        detail("db-board", "power", "DB Board &amp; Breakers", "Upgrades and replacements for older or overloaded distribution boards.",
-               ["DB box replacement", "MCB and RCCB upgrades", "Load balancing", "Labelling of circuits", "Earth leakage testing", "Safety inspection"], "el"),
-        detail("lighting", "light", "Lighting &amp; Fans", "Upgrade to modern lighting and quiet ceiling fans.",
-               ["LED downlights", "Track and pendant lights", "Outdoor lighting", "Ceiling fan installation", "Dimmer switches", "Fan regulator replacement"], "el"),
-        detail("commercial-electrical", "building", "Commercial Electrical", "Electrical work for shops, offices and restaurants.",
-               ["Shop fit-out wiring", "Additional power points", "Lighting upgrades", "Fault finding", "Kitchen equipment points", "Maintenance visits"], "el"),
-        detail("heater", "heater", "Water Heater Installation", "Instant and storage water heaters with proper isolation.",
-               ["Instant heaters", "Storage heaters", "Dedicated breaker", "Isolator switch", "Earthing check", "Replacement of old units"], "el"),
-    ]
-    body = page_hero("Electrical services you can trust", "Wiring, repairs, DB boards and lighting for homes and businesses across Kuala Lumpur and Selangor.", "Electrical Services", "electrical.svg")
-    body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("bolt")} Electrical services</span><h2>What we do</h2><p>Every circuit is tested before we leave.</p></div>'
-    body += f'<div class="note rv" style="margin-bottom:22px">{ic("warn")}<span>If you smell burning, see sparks or a breaker keeps tripping, switch off the main breaker and WhatsApp us right away. Do not keep resetting it.</span></div>'
-    body += f'<div class="grid" style="gap:18px">{"".join(blocks)}</div></div></section>'
-    body += sec_process(soft=True) + cta_band("Electrical problem at home or work?", "Send us a photo of your DB board or the faulty point for a quick quote.")
-    return ("electrical-services.html", "Electrical Installation & Repair | QHC KL & Selangor",
-            "Electrical installation and repair in Kuala Lumpur & Selangor: wiring, tripping DB, power points, lighting, water heaters. WhatsApp QHC for a free quote.",
-            body, [business_schema()])
+def price_table(title, icon, rows, note, label, kicker, featured=False):
+    trs = "".join(f'<tr><th scope="row">{k}</th><td><span class="rm">RM</span>{v}</td></tr>' for k, v in rows)
+    return f"""<article class="pcard{' feat' if featured else ''} rv"><div class="pc-top"><div class="ic">{ic(icon)}</div><div><small>{kicker}</small><h2>{title}</h2></div></div>
+<p class="pc-from">From <b>RM{min(v for _, v in rows)}</b> per unit</p>
+<table class="ptable"><caption class="sr">{title} prices</caption><thead><tr><th scope="col">{label}</th><th scope="col">Price</th></tr></thead><tbody>{trs}</tbody></table>
+<p class="pc-note">{note}</p>
+<a class="btn btn-wa" href="{wa(f'Hi QHC, I would like to book {title.lower()}. Unit type / HP: ')}" target="_blank" rel="noopener">{ic("wa")}Book {title.lower()}</a></article>"""
+
+def pricing():
+    wash = price_table("Chemical Wash", "wash", PRICES["Chemical Wash"],
+                       "Indoor unit dismantled; coil, blower wheel, drain tray, filters and panels chemically cleaned, then tested.", "Unit type", "Deep clean", True)
+    inst = price_table("Installation", "install", PRICES["Installation"],
+                       "Standard installation per unit, with a full test run. Materials and any extra work, such as longer piping, are confirmed in your quotation.", "Horsepower", "New units")
+    others = "".join(f'<li><a href="aircond-services.html#{s[0]}">{ic(s[1])}<span>{s[2]}</span></a></li>' for s in SERVICES if not s[6])
+    pfaq = [FAQ_HOME[0], FAQ_HOME[1], FAQ_MORE["Pricing & installation"][0], FAQ_MORE["Pricing & installation"][1]]
+    body = page_hero("Aircond service prices in KL &amp; Selangor", "Simple, upfront pricing. Chemical wash from RM85 and installation from RM195 per unit.", "Pricing", "after-wash.svg")
+    body += f"""<section class="band soft"><div class="wrap">
+<div class="head center rv"><span class="kicker">{ic("tag")} Price list</span><h2>Clear prices, no surprises</h2><p>All prices are per unit, in Ringgit Malaysia. You confirm the final quotation before we start.</p></div>
+<div class="pgrid">{wash}{inst}</div>
+<div class="pmore rv"><div><h3>Other aircond services</h3><p>Repair, gas top up, overhaul and commercial work depend on the unit and the fault, so we quote these after a quick look. WhatsApp a photo for a free quotation.</p>
+<a class="btn btn-navy" href="{wa('Hi QHC, I would like a quotation. Service needed: ')}" target="_blank" rel="noopener">{ic("wa")}Get a free quotation</a></div>
+<ul class="plist">{others}</ul></div>
+</div></section>
+<section class="band"><div class="wrap faq-wrap">
+<div class="faq-aside rv"><div class="head"><span class="kicker">{ic("chat")} Pricing FAQ</span><h2>About our prices</h2><p>Need a price for several units? Send us the quantity and we will quote it on WhatsApp.</p></div></div>
+<div class="acc rv d1">{acc(pfaq)}</div></div></section>"""
+    body += cta_band("Book at these prices today", "WhatsApp your unit type and quantity. We reply with the earliest slot.")
+    return ("pricing.html", "Aircond Chemical Wash & Installation Price KL | From RM85 | QHC",
+            "Aircond chemical wash price in KL & Selangor: wall mounted RM85, cassette RM170. Aircond installation: 1.0HP & 1.5HP RM195, 2.0HP & 2.5HP RM250, 3.0HP RM280.",
+            body, [business_schema(), crumb_schema("pricing.html", "Pricing"), faq_schema(pfaq)])
 
 def gallery():
-    filters = [("all", "All work"), ("wash", "Chemical wash"), ("install", "Installation"), ("electrical", "Electrical"), ("done", "Completed work")]
+    filters = [("all", "All work"), ("wash", "Chemical wash"), ("overhaul", "Chemical overhaul"), ("install", "Installation"), ("commercial", "Commercial / VRV"), ("done", "Completed work")]
     fb = "".join(f'<button class="chip" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{t}</button>' for k, t in filters)
-    items = "".join(f'<figure class="gitem rv" data-cat="{cat}" role="button" tabindex="0"><span class="sample">Sample</span><img src="assets/img/{f}" alt="{t}" loading="lazy"><figcaption>{t}<small>{c}</small></figcaption></figure>' for f, t, c, cat in GALLERY)
-    body = page_hero("Our work, before and after", "Chemical wash results, installations, electrical projects and completed jobs from across the Klang Valley.", "Gallery", "after-wash.svg")
-    body += f'<section class="band soft"><div class="wrap gal">{ba_slider()}<div class="gal-side rv d1"><span class="kicker">{ic("spark")} Chemical wash</span><h3>Drag to see the difference</h3><p>Dirt and mould build up on the coil over months of use. A chemical wash removes it, restoring airflow and cooling.</p><a class="btn btn-wa" href="{wa("Hi QHC, I would like to book a chemical wash.")}" target="_blank" rel="noopener" style="width:max-content">{ic("wa")}Book a chemical wash</a></div></div></section>'
+    items = "".join(f'<figure class="gitem rv" data-cat="{cat}" role="button" tabindex="0">{badge(f)}{pic(f, t)}<figcaption>{t}<small>{c}</small></figcaption></figure>' for f, t, c, cat in GALLERY)
+    body = page_hero("Our aircond work, before and after", "Chemical wash results, installations, VRV/VRF systems and completed jobs from across the Klang Valley.", "Gallery", "after-wash.svg")
+    body += f'<section class="band soft"><div class="wrap gal">{ba_slider()}<div class="gal-side rv d1"><span class="kicker">{ic("spark")} Chemical wash</span><h2 class="h3">Drag to see the difference</h2><p>Dirt and mould build up on the coil over months of use. A chemical wash removes it, restoring airflow and cooling. From RM85 per wall-mounted unit.</p><a class="btn btn-wa" href="{wa("Hi QHC, I would like to book a chemical wash.")}" target="_blank" rel="noopener" style="width:max-content">{ic("wa")}Book a chemical wash</a></div></div></section>'
     body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("install")} Projects</span><h2>Completed work</h2></div><div class="filters rv">{fb}</div><div class="gitems">{items}</div></div></section>'
     body += f'<div class="lb" role="dialog" aria-modal="true" aria-label="Photo viewer"><button aria-label="Close">{ic("x")}</button><figure><img src="" alt=""><figcaption></figcaption></figure></div>'
     body += cta_band()
-    return ("gallery.html", "Gallery: Aircond & Electrical Work | QHC KL & Selangor",
-            "Before and after chemical wash results, aircond installations and electrical projects by QHC in Kuala Lumpur & Selangor.",
-            body, [business_schema()])
+    return ("gallery.html", "Aircond Chemical Wash Before & After | QHC KL & Selangor",
+            "Before and after aircond chemical wash results, installations and VRV/VRF commercial projects by QHC Aircond in Kuala Lumpur & Selangor.",
+            body, [business_schema(), crumb_schema("gallery.html", "Gallery")])
 
 def reviews():
-    body = page_hero("Customer reviews", "Trusted by 500+ happy customers across Kuala Lumpur and Selangor.", "Reviews")
+    body = page_hero("Customer reviews", "What homes and businesses across Kuala Lumpur and Selangor say about QHC.", "Reviews")
     body += f"""<section class="band soft"><div class="wrap">
 <div class="rv-sum rv">{GOOGLE.replace('<svg', '<svg style="width:56px;height:56px"')}
-<div><div class="big"><span data-count="500">500</span>+<small>happy customers served</small></div></div>
+<div><div class="big" style="font-size:clamp(26px,3vw,34px)">Google Reviews<small>Read our reviews or leave one on Google</small></div></div>
 <div class="btns"><a class="btn btn-navy" href="https://www.google.com/search?q={urllib.parse.quote(BIZ)}" target="_blank" rel="noopener">Read us on Google</a><a class="btn btn-amber" href="https://www.google.com/search?q={urllib.parse.quote(BIZ + ' reviews')}" target="_blank" rel="noopener">{ic("star")}Write a review</a></div></div>
 <div class="grid g3">{review_cards()}</div>
 <div class="note rv" style="margin-top:24px">{ic("star")}<span>These cards are placeholders. Replace them with your real Google reviews, or connect a Google Reviews widget so new reviews appear automatically.</span></div>
 </div></section>"""
-    body += sec_process() + cta_band("Join our 500+ happy customers", "WhatsApp us today for a free quotation.")
-    return ("reviews.html", "Customer Reviews | QHC Aircond & Electrical",
-            "Read customer reviews of QHC Aircond & Electrical Service Enterprise, trusted by 500+ customers in Kuala Lumpur & Selangor.",
-            body, [business_schema()])
+    body += sec_process() + cta_band("Book your aircond service today", "WhatsApp us today for a free quotation.")
+    return ("reviews.html", "Customer Reviews | QHC Aircond Service KL & Selangor",
+            "Read customer reviews of QHC Aircond Services Enterprise, for aircond service, chemical wash and repair in KL & Selangor.",
+            body, [business_schema(), crumb_schema("reviews.html", "Customer Reviews")])
 
 def faq():
     all_items = list(FAQ_HOME)
-    blocks = f'<h3 class="faq-cat">Popular questions</h3><div class="acc">{acc(FAQ_HOME)}</div>'
+    blocks = f'<h2 class="faq-cat">Popular questions</h2><div class="acc">{acc(FAQ_HOME)}</div>'
     for cat, items in FAQ_MORE.items():
         all_items += items
-        blocks += f'<h3 class="faq-cat">{cat}</h3><div class="acc">{acc(items, False)}</div>'
-    body = page_hero("Frequently asked questions", "Prices, timing, warranty, brands and booking. Everything you need to know before you WhatsApp us.", "FAQ")
+        blocks += f'<h2 class="faq-cat">{cat}</h2><div class="acc">{acc(items, False)}</div>'
+    body = page_hero("Aircond service FAQ", "Prices, timing, warranty, VRV/VRF, brands and booking. Everything you need to know before you WhatsApp us.", "FAQ")
     body += f"""<section class="band"><div class="wrap faq-wrap">
-<div class="faq-aside rv"><div class="help"><b>Didn't find your answer?</b><p>Send us a WhatsApp with a photo of your unit or DB board. We usually reply within minutes during business hours.</p>
+<div class="faq-aside rv"><div class="help"><b>Didn't find your answer?</b><p>Send us a WhatsApp with a photo of your unit. We usually reply within minutes during business hours.</p>
 <a class="btn btn-wa" href="{wa()}" target="_blank" rel="noopener">{ic("wa")}Ask on WhatsApp</a><a class="btn btn-glass" href="tel:{PHONE_TEL}">{ic("phone")}{PHONE_DISPLAY}</a></div></div>
 <div class="rv d1" style="display:grid;gap:12px">{blocks}</div></div></section>"""
     body += cta_band()
-    return ("faq.html", "FAQ: Aircond Chemical Wash Price, Installation & Warranty | QHC",
-            "Answers on aircond chemical wash prices, installation time, warranty, same-day service and supported brands in Kuala Lumpur & Selangor.",
-            body, [business_schema(), faq_schema(all_items)])
+    return ("faq.html", "Aircond FAQ: Chemical Wash & Installation Price KL | QHC",
+            "Answers on aircond chemical wash price (RM85), installation price (from RM195), VRV/VRF service, warranty, same-day service and brands in Kuala Lumpur & Selangor.",
+            body, [business_schema(), crumb_schema("faq.html", "FAQ"), faq_schema(all_items)])
 
 def contact():
-    body = page_hero("Contact QHC", "WhatsApp is the fastest way to reach us. Free quotation for all aircond and electrical jobs.", "Contact")
+    body = page_hero("Contact QHC Aircond", "WhatsApp is the fastest way to reach us. Free quotation for every aircond job in KL &amp; Selangor.", "Contact")
     body += f"""<section class="band soft"><div class="wrap">
 <div class="contact"><div class="rv">{contact_cards()}</div><div class="rv d1">{quote_form()}</div></div>
 {mapbox()}</div></section>"""
     body += sec_areas() + cta_band()
-    return ("contact.html", "Contact QHC Aircond & Electrical | WhatsApp +60 11-2119 4462",
-            "Contact QHC Aircond & Electrical for aircond and electrical services in Kuala Lumpur & Selangor. WhatsApp or call +60 11-2119 4462 for a free quote.",
-            body, [business_schema()])
+    return ("contact.html", "Contact QHC Aircond | WhatsApp +60 11-2119 4462 | KL & Selangor",
+            "Contact QHC Aircond Services for aircond service, chemical wash, installation and repair in Kuala Lumpur & Selangor. WhatsApp or call +60 11-2119 4462.",
+            body, [business_schema(), crumb_schema("contact.html", "Contact")])
+
+PAGES = (home, about, aircond, pricing, gallery, reviews, faq, contact)
 
 def write_page(spec):
     fname, title, desc, body, schemas = spec
@@ -615,17 +758,16 @@ def write_page(spec):
     return fname
 
 def extras():
-    fav = LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"')
-    with open(os.path.join(OUT, "assets/img/favicon.svg"), "w") as f:
-        f.write(fav)
     base = SITE_URL or "https://YOUR-DOMAIN"
-    urls = "".join(f"<url><loc>{base}/{'' if h == 'index.html' else h}</loc></url>" for h, _ in NAV)
+    today = datetime.date.today().isoformat()
+    pri = {"index.html": "1.0", "aircond-services.html": "0.9", "pricing.html": "0.9", "contact.html": "0.8"}
+    urls = "".join(f"\n  <url><loc>{base}/{'' if h == 'index.html' else h}</loc><lastmod>{today}</lastmod><priority>{pri.get(h, '0.6')}</priority></url>" for h, _ in NAV)
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
-        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}\n</urlset>\n')
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
-        f.write(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+        f.write(f"User-agent: *\nAllow: /\nDisallow: /_build/\n\nSitemap: {base}/sitemap.xml\n")
 
 if __name__ == "__main__":
-    pages = [write_page(p()) for p in (home, about, aircond, electrical_page, gallery, reviews, faq, contact)]
+    pages = [write_page(p()) for p in PAGES]
     extras()
     print("built", pages)
