@@ -87,7 +87,7 @@ def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
     return (f'<img src="assets/img/{f}-{PHOTO_WIDTHS.get(f, (800,))[-1]}.webp" srcset="{srcset(f)}" '
             f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
 
-PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800), "job-dirty-cassette-blower": (480, 720), "job-dirty-cassette-coil": (480, 800), "job-dirty-wall-unit": (480, 800), "job-dirty-drain-tray": (480, 800), "job-cassette-tray-removed": (480, 800), "job-cassette-wash-pharmacy": (480, 768), "job-outdoor-high-ladder": (480, 800), "job-vacuum-pump": (480, 720), "job-multi-unit-balcony": (480, 800), "job-clean-coil": (480, 720), "job-office-cassette": (480, 800)}  # default (480, 800, 1200)
+PHOTO_WIDTHS = {"job-before-after-wash": (480, 800, 1254), "job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800), "job-outdoor-repair": (480, 800), "job-gauge-check": (480, 720), "job-cassette-store": (480, 800), "job-dirty-cassette-blower": (480, 720), "job-dirty-cassette-coil": (480, 800), "job-dirty-wall-unit": (480, 800), "job-dirty-drain-tray": (480, 800), "job-cassette-tray-removed": (480, 800), "job-cassette-wash-pharmacy": (480, 768), "job-outdoor-high-ladder": (480, 800), "job-vacuum-pump": (480, 720), "job-multi-unit-balcony": (480, 800), "job-clean-coil": (480, 720), "job-office-cassette": (480, 800)}  # default (480, 800, 1200)
 
 def srcset(f):
     return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in PHOTO_WIDTHS.get(f, (480, 800, 1200)))
@@ -225,6 +225,7 @@ REVIEWS = [  # real Facebook recommendations (name shown with last-name initial)
 AV_COLORS = ["#1EA7E1", "#0B2A4A", "#E58A00", "#2E7D5B", "#6B4FBB", "#C2410C", "#0E7490", "#BE185D", "#4D7C0F", "#1D4ED8"]
 
 GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-<w>.webp (widths in PHOTO_WIDTHS)
+("job-before-after-wash", "Chemical wash, before and after", "Wall-mounted unit, dirty coil to clean", "wash"),
  ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
  ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
  ("job-office-cassette", "Office cassette service", "Floor covered, unit serviced during office hours", "commercial"),
@@ -477,17 +478,19 @@ def sec_why():
 <div class="grid g4">{cards}</div></div></section>"""
 
 def ba_slider():
-    return f"""<div class="ba rv">
-<img class="before" src="assets/img/before-wash.svg" alt="Aircond coil before chemical wash, covered in dirt and mould" loading="lazy" width="1200" height="900">
-<img class="after" src="assets/img/after-wash.svg" alt="The same aircond coil after chemical wash, clean and bright" loading="lazy" width="1200" height="900">
-<span class="sample">Sample image</span>
+    def im(n, alt):
+        return (f'<img class="{n}" src="assets/img/ba-{n}-1254.webp" srcset="assets/img/ba-{n}-640.webp 640w, assets/img/ba-{n}-1254.webp 1254w" '
+                f'sizes="(min-width:1180px) 1100px, 94vw" alt="{alt}" loading="lazy" decoding="async" width="1254" height="372">')
+    return f"""<div class="ba wide rv">
+{im("before", "Wall-mounted aircond coil before chemical wash, black with dust and mould")}
+{im("after", "The same aircond coil after QHC chemical wash, clean with clear fins")}
 <span class="lbl l">Before</span><span class="lbl r">After</span><span class="handle"></span>
 <input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after chemical wash">
 </div>"""
 
 def sec_gallery():
-    items = "".join(f"""<figure class="car-item">{badge(f)}{pic(f, t, "(min-width:900px) 300px, 78vw")}<figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
-                    for f, t, c, _ in GALLERY[:10])
+    items = "".join(f"""<figure class="car-item">{badge(f)}{pic(f, t, "(min-width:960px) 280px, (min-width:560px) 40vw, 78vw")}<figcaption><b>{t}</b><small>{c}</small></figcaption></figure>"""
+                    for f, t, c, _ in GALLERY[1:13])
     return f"""<section class="band soft" id="gallery"><div class="wrap">
 <div class="head rv"><span class="kicker">{ic("spark")} Before &amp; after</span><h2>Aircond chemical wash: see the difference</h2></div>
 <div class="gal">{ba_slider()}

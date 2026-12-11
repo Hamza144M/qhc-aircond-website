@@ -267,6 +267,6 @@ def og():
     b += f'<rect x="70" y="440" width="404" height="64" rx="14" fill="{AMBER}"/><text x="96" y="482" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="26" fill="{NAVY}">WhatsApp +60 11-2119 4462</text>'
     save("og-image.svg", W, H, b, UNIT_GRAD)
 
-hero(); coil("before-wash.svg", True); coil("after-wash.svg", False)
+hero()
 installation(); vrv(); completed(); commercial(); outdoor(); og()
 print(sorted(os.listdir(OUT)))
