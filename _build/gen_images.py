@@ -4,7 +4,7 @@ import os, random
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "img")
 os.makedirs(OUT, exist_ok=True)
 
-NAVY = "#0B2A4A"; NAVY2 = "#071D35"; SKY = "#1EA7E1"; AMBER = "#FFB400"
+NAVY = "#0A2958"; NAVY2 = "#061942"; SKY = "#0570CC"; AMBER = "#FBAB04"
 
 def save(name, w, h, body, defs=""):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
@@ -93,15 +93,15 @@ def hero():
     defs = UNIT_GRAD + (
         '<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123B63"/><stop offset="1" stop-color="#0A2643"/></linearGradient>'
         '<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B3E74"/><stop offset=".55" stop-color="#3C5E9C"/><stop offset="1" stop-color="#F2A65A"/></linearGradient>'
-        '<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#63C8F2" stop-opacity=".55"/><stop offset="1" stop-color="#63C8F2" stop-opacity="0"/></radialGradient>'
+        '<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#70C0E5" stop-opacity=".55"/><stop offset="1" stop-color="#70C0E5" stop-opacity="0"/></radialGradient>'
         '<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D2E50"/><stop offset="1" stop-color="#061629"/></linearGradient>')
     b = f'<rect width="{W}" height="{H}" fill="url(#wall)"/>'
     # window
-    b += '<rect x="560" y="170" width="430" height="560" rx="14" fill="#0A2240"/>'
+    b += '<rect x="560" y="170" width="430" height="560" rx="14" fill="#061942"/>'
     b += '<rect x="575" y="185" width="400" height="530" rx="8" fill="url(#dusk)"/>'
     b += '<clipPath id="win"><rect x="575" y="185" width="400" height="530" rx="8"/></clipPath>'
     b += f'<g clip-path="url(#win)">{skyline(560, 1000, 715, rnd, "#13284A", "#FFD27A", towers=True)}</g>'
-    b += '<rect x="770" y="185" width="10" height="530" fill="#0A2240"/><rect x="575" y="440" width="400" height="10" fill="#0A2240"/>'
+    b += '<rect x="770" y="185" width="10" height="530" fill="#061942"/><rect x="575" y="440" width="400" height="10" fill="#061942"/>'
     b += '<rect x="545" y="728" width="460" height="22" rx="6" fill="#0E3257"/>'
     # aircond unit with glow and airflow
     b += '<ellipse cx="1290" cy="330" rx="330" ry="200" fill="url(#glow)"/>'
@@ -133,7 +133,7 @@ def coil(name, dirty):
         + ('<stop offset="0" stop-color="#6E6150"/><stop offset=".5" stop-color="#8C7A60"/><stop offset="1" stop-color="#5D5244"/>' if dirty
            else '<stop offset="0" stop-color="#B9D7EA"/><stop offset=".5" stop-color="#F2FAFF"/><stop offset="1" stop-color="#A9CBE2"/>')
         + '</linearGradient>')
-    bg = "#1A2A3A" if dirty else "#0E3358"
+    bg = "#1A2A3A" if dirty else "#0D3068"
     b = f'<rect width="{W}" height="{H}" fill="{bg}"/>'
     # wall tiles
     for yy in range(0, H, 120):
@@ -164,7 +164,7 @@ def coil(name, dirty):
         for x in (300, 520, 760, 930):
             b += f'<path d="M{x} 660 q8 30 0 50 q-8 -20 0 -50" fill="#3B3226" opacity=".7"/>'
     else:
-        b += airflow(300, 700, 600, 4, "#63C8F2")
+        b += airflow(300, 700, 600, 4, "#70C0E5")
     save(name, W, H, b, defs)
 
 # ---------------- generic scenes ----------------
@@ -238,7 +238,7 @@ def commercial():
         b += airflow(cx-140, 300, 280, 3)
     for i, x in enumerate(range(120, 1100, 260)):
         b += f'<rect x="{x}" y="620" width="200" height="16" rx="6" fill="{NAVY}"/><rect x="{x+20}" y="636" width="10" height="120" fill="{NAVY}"/><rect x="{x+170}" y="636" width="10" height="120" fill="{NAVY}"/>'
-        b += f'<rect x="{x+60}" y="560" width="90" height="60" rx="6" fill="#2B3440"/><rect x="{x+66}" y="566" width="78" height="46" fill="{SKY if i%2 else "#63C8F2"}"/>'
+        b += f'<rect x="{x+60}" y="560" width="90" height="60" rx="6" fill="#2B3440"/><rect x="{x+66}" y="566" width="78" height="46" fill="{SKY if i%2 else "#70C0E5"}"/>'
     save("commercial.svg", W, H, b, UNIT_GRAD)
 
 def outdoor():
