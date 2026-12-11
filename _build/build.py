@@ -82,11 +82,13 @@ def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
     ld = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     if "." in f:
         return f'<img src="assets/img/{f}" alt="{alt}"{ld} width="1200" height="900"{extra}>'
-    return (f'<img src="assets/img/{f}-800.webp" srcset="{srcset(f)}" '
+    return (f'<img src="assets/img/{f}-{PHOTO_WIDTHS.get(f, (800,))[-1]}.webp" srcset="{srcset(f)}" '
             f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
 
+PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,)}  # default (480, 800, 1200)
+
 def srcset(f):
-    return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in (480, 800, 1200))
+    return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in PHOTO_WIDTHS.get(f, (480, 800, 1200)))
 
 def badge(f):
     return '' if "." not in f else '<span class="sample">Sample</span>'
@@ -211,10 +213,10 @@ REVIEWS = [  # placeholder reviews: replace with real Google reviews
 GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-480/-800/-1200.webp
  ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
  ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
+ ("job-install-indoor", "Wall-mounted unit installed", "New indoor unit, neat and level", "install"),
+ ("job-install-outdoor", "Outdoor unit installed", "Condenser on a wall bracket", "install"),
  ("after-wash.svg", "Chemical wash result", "Coil cleaned, airflow restored", "wash"),
  ("before-wash.svg", "Before chemical wash", "Dirt and mould on the coil", "wash"),
- ("installation.svg", "Wall-mounted installation", "Neat trunking and outdoor unit", "install"),
- ("outdoor.svg", "Outdoor units", "Condensers on a rooftop bracket", "install"),
  ("vrv.svg", "VRV / VRF condensers", "Commercial rooftop system serviced", "commercial"),
  ("commercial.svg", "Office cassette units", "Completed commercial job", "commercial"),
  ("completed.svg", "Living room unit", "Completed residential job", "done"),
