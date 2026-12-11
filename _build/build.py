@@ -85,7 +85,7 @@ def pic(f, alt, sizes="(min-width:900px) 33vw, 92vw", lazy=True, extra=""):
     return (f'<img src="assets/img/{f}-{PHOTO_WIDTHS.get(f, (800,))[-1]}.webp" srcset="{srcset(f)}" '
             f'sizes="{sizes}" alt="{alt}"{ld} width="1200" height="1400"{extra}>')
 
-PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,)}  # default (480, 800, 1200)
+PHOTO_WIDTHS = {"job-install-indoor": (444,), "job-install-outdoor": (444,), "job-overhaul-1": (394,), "job-overhaul-2": (480, 800), "job-overhaul-3": (480, 800)}  # default (480, 800, 1200)
 
 def srcset(f):
     return ", ".join(f"assets/img/{f}-{w}.webp {w}w" for w in PHOTO_WIDTHS.get(f, (480, 800, 1200)))
@@ -213,6 +213,9 @@ REVIEWS = [  # placeholder reviews: replace with real Google reviews
 GALLERY = [  # file, title, caption, category. A name without extension is a real photo: assets/img/<name>-480/-800/-1200.webp
  ("job-chemical-wash", "Chemical wash in progress", "Wash bag fitted, indoor unit being cleaned", "wash"),
  ("job-outdoor-service", "Outdoor unit gas check", "Pressure gauges on a Daikin condenser", "done"),
+ ("job-overhaul-3", "Chemical overhaul", "Unit fully stripped: blower, coil, casing and louvre", "overhaul"),
+ ("job-overhaul-2", "Chemical overhaul, parts washed", "Every part cleaned before reassembly", "overhaul"),
+ ("job-overhaul-1", "Chemical overhaul, unit dismantled", "Filters, coil and blower removed for deep cleaning", "overhaul"),
  ("job-install-indoor", "Wall-mounted unit installed", "New indoor unit, neat and level", "install"),
  ("job-install-outdoor", "Outdoor unit installed", "Condenser on a wall bracket", "install"),
  ("after-wash.svg", "Chemical wash result", "Coil cleaned, airflow restored", "wash"),
@@ -679,7 +682,7 @@ def pricing():
             body, [business_schema(), crumb_schema("pricing.html", "Pricing"), faq_schema(pfaq)])
 
 def gallery():
-    filters = [("all", "All work"), ("wash", "Chemical wash"), ("install", "Installation"), ("commercial", "Commercial / VRV"), ("done", "Completed work")]
+    filters = [("all", "All work"), ("wash", "Chemical wash"), ("overhaul", "Chemical overhaul"), ("install", "Installation"), ("commercial", "Commercial / VRV"), ("done", "Completed work")]
     fb = "".join(f'<button class="chip" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{t}</button>' for k, t in filters)
     items = "".join(f'<figure class="gitem rv" data-cat="{cat}" role="button" tabindex="0">{badge(f)}{pic(f, t)}<figcaption>{t}<small>{c}</small></figcaption></figure>' for f, t, c, cat in GALLERY)
     body = page_hero("Our aircond work, before and after", "Chemical wash results, installations, VRV/VRF systems and completed jobs from across the Klang Valley.", "Gallery", "after-wash.svg")
