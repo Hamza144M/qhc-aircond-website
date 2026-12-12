@@ -1,5 +1,5 @@
 """Build the QHC static site: python3 _build/build.py  (writes HTML into the repo root)."""
-import json, os, urllib.parse, datetime
+import json, os, re, urllib.parse, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)  # repo root
@@ -131,7 +131,7 @@ SERVICES = [
   ["Unit taken off the wall", "Full strip down", "Coil, blower and casing soaked", "Mould and slime removed", "Reassembled and remounted", "Best for very dirty or smelly units"]),
  ("installation", "install", "Aircond Installation", "New wall-mounted and cassette units installed with neat piping, proper brackets and a full test run before we leave.", "home", "", "From RM195",
   ["FREE 8ft copper pipe", "FREE 8ft electrical wiring", "FREE 8ft PVC drain pipe", "Optional outdoor bracket RM60", "1.0HP to 3.0HP, wall-mounted and cassette", "Full test run and handover"]),
- ("relocation", "move", "Aircond Relocation", "Moving house or renovating? We dismantle, pump down the gas safely and reinstall your unit at the new spot.", "home", "", "",
+ ("relocation", "move", "Aircond Relocation", "Moving house or renovating? We dismantle, pump down the gas safely and reinstall your unit at the new spot.", "home", "", "Dismantling RM80",
   ["Gas pumped down safely", "Indoor and outdoor units removed", "New piping where needed", "Reinstalled at new location", "Leak and pressure test", "Old wall holes tidied"]),
  ("repair", "repair", "Aircond Repair", "Not cold, noisy or not switching on? We find the fault and fix it, and you approve the price before any part is replaced.", "home", "", "",
   ["Not cold or weak airflow", "Noisy or vibrating unit", "Unit won't switch on", "PCB and capacitor faults", "Fan motor replacement", "Remote and sensor faults"]),
@@ -161,8 +161,19 @@ SVC_COMM = [s for s in SERVICES if s[4] == "comm"]
 
 PRICES = {  # exact prices from the client (RM)
  "Chemical Wash": [("Wall Mounted (all HP)", 85), ("Cassette", 170)],
+ "Dismantling": [("All HP", 80)],
  "Installation": [("1.0HP", 195), ("1.5HP", 195), ("2.0HP", 250), ("2.5HP", 250), ("3.0HP", 280)],
 }
+
+REPAIRS = [  # wall-mounted repair price list, wording and prices exactly as sent by the client (Dec 2026)
+ ("search", "Inspection &amp; Troubleshooting", [("Aircond Checking", "From RM80"), ("Error Code Checking", "From RM80"), ("Gas Leak Inspection", "From RM80"), ("Electrical Troubleshooting", "From RM80")]),
+ ("repair", "Capacitor Replacement", [("Compressor Capacitor", "RM170"), ("Fan Motor Capacitor", "RM100")]),
+ ("gas", "Gas Top-Up", [("R32 Gas", "From RM150"), ("R410A Gas", "From RM150"), ("R22 Gas", "From RM80"), ("Gas Leak Repair", "Quotation Required")]),
+ ("drop", "Water Leakage Repair", [("Drain Pipe Cleaning", "From RM80"), ("Drain Pipe Replacement", "Quotation Required"), ("Water Leakage Troubleshooting", "From RM80")]),
+ ("power", "Electrical &amp; PCB Repair", [("Wiring Repair", "From RM80"), ("Terminal / Connection Repair", "From RM80"), ("PCB Repair", "Quotation Required"), ("PCB Replacement", "Quotation Required")]),
+ ("fan", "Compressor &amp; Fan Motor", [("Compressor Troubleshooting", "From RM80"), ("Outdoor Fan Motor Repair", "Quotation Required"), ("Fan Motor Replacement", "Quotation Required"), ("Compressor Replacement", "Quotation Required")]),
+ ("temp", "Other Repair Services", [("Aircond Not Cooling", "From RM80 (Checking)"), ("Aircond Not Starting", "From RM80 (Checking)"), ("Aircond Keeps Turning Off", "From RM80 (Checking)"), ("Abnormal Noise", "From RM80 (Checking)")]),
+]
 
 INSTALL_FREE = ["8ft Copper Pipe", "8ft Electrical Wiring", "8ft PVC Drain Pipe"]  # free installation materials
 INSTALL_OPTIONAL = [("Outdoor Bracket", 60)]
@@ -284,6 +295,7 @@ def offer(name, price=None):
 def business_schema():
     offers = [offer(f"Aircond Chemical Wash ({k})", v) for k, v in PRICES["Chemical Wash"]]
     offers += [offer(f"Aircond Installation {k}", v) for k, v in PRICES["Installation"]]
+    offers += [offer(f"Aircond Dismantling ({k})", v) for k, v in PRICES["Dismantling"]]
     offers += [offer(s[2]) for s in SERVICES if s[0] not in ("chemical-wash", "installation")]
     d = {
         "@context": "https://schema.org",
@@ -756,19 +768,39 @@ def install_extras():
     return f"""<div class="pc-extras"><h3>FREE installation materials</h3><ul class="pc-free">{free}</ul>
 <h3>Optional</h3><ul class="pc-opt">{opt}</ul></div>"""
 
-def price_table(title, icon, rows, note, label, kicker, featured=False, extra=""):
-    trs = "".join(f'<tr><th scope="row">{k}</th><td><span class="rm">RM</span>{v}</td></tr>' for k, v in rows)
+def price_table(title, icon, rows, note, label, kicker, featured=False, extra="", from_line=None, book=None, suffix=None):
+    suffix = suffix or {}
+    trs = "".join(f'<tr><th scope="row">{k}</th><td><span class="rm">RM</span>{v}{suffix.get(k, "")}</td></tr>' for k, v in rows)
     return f"""<article class="pcard{' feat' if featured else ''} rv"><div class="pc-top"><div class="ic">{ic(icon)}</div><div><small>{kicker}</small><h2>{title}</h2></div></div>
-<p class="pc-from">From <b>RM{min(v for _, v in rows)}</b> per unit</p>
+{from_line or f'<p class="pc-from">From <b>RM{min(v for _, v in rows)}</b> per unit</p>'}
 <table class="ptable"><caption class="sr">{title} prices</caption><thead><tr><th scope="col">{label}</th><th scope="col">Price</th></tr></thead><tbody>{trs}</tbody></table>
 <p class="pc-note">{note}</p>{extra}
-<a class="btn btn-wa" href="{wa(f'Hi QHC, I would like to book {title.lower()}. Unit type / HP: ')}" target="_blank" rel="noopener">{ic("wa")}Book {title.lower()}</a></article>"""
+<a class="btn btn-wa" href="{wa(f'Hi QHC, I would like to book {(book or title).lower()}. Unit type / HP: ')}" target="_blank" rel="noopener">{ic("wa")}Book {(book or title).lower()}</a></article>"""
+
+def repair_list():
+    def price(v):
+        if v.startswith("Quotation"):
+            return f'<span class="rp-q">{v}</span>'
+        m = re.match(r"(From )?RM(\d+)(.*)", v)
+        fr, n, rest = m.group(1) or "", m.group(2), m.group(3)
+        return f'<span class="rp-p">{"<small>From</small> " if fr else ""}<span class="rm">RM</span>{n}{f"<small>{rest.strip()}</small>" if rest.strip() else ""}</span>'
+    cards = "".join(f"""<article class="rp-card rv d{i % 3}"><h3><span class="ic">{ic(icn)}</span><span><small>{i + 1}.</small> {t}</span></h3>
+<ul>{"".join(f'<li><span>{k}</span>{price(v)}</li>' for k, v in rows)}</ul></article>""" for i, (icn, t, rows) in enumerate(REPAIRS))
+    return f"""<section class="band" id="repair-prices"><div class="wrap">
+<div class="head center rv"><span class="kicker">{ic("repair")} Repair price list</span><h2>Wall-Mounted Aircond – All HP</h2><p>Repair and troubleshooting prices per unit. Items marked Quotation Required are priced after checking, and you approve the price before any work.</p></div>
+<div class="rp-grid">{cards}</div>
+<div class="center-cta rv"><a class="btn btn-wa" href="{wa('Hi QHC, my wall-mounted aircond needs a repair. Problem: ')}" target="_blank" rel="noopener">{ic("wa")}WhatsApp for a repair quote</a></div>
+</div></section>"""
 
 def pricing():
     wash = price_table("Chemical Wash", "wash", PRICES["Chemical Wash"],
                        "Indoor to outdoor chemical wash, drainage and cooling checks, plus a FREE 20 PSI gas top-up. Additional gas RM1 per PSI. No hidden charges.", "Unit type", "Deep clean", True)
-    inst = price_table("Installation", "install", PRICES["Installation"],
-                       "Standard installation per unit, with a full test run. Longer piping or extra work is confirmed in your quotation.", "Horsepower", "New units", extra=install_extras())
+    wall_rows = [(f"Dismantling – {k}", v) for k, v in PRICES["Dismantling"]] + [(f"Installation – {k[:-2]} HP", v) for k, v in PRICES["Installation"]]
+    inst = price_table("Wall-Mounted Aircond – All HP", "install", wall_rows,
+                       "Installation includes a full test run. Longer piping or extra work is confirmed in your quotation.", "Service", "Dismantling &amp; installation",
+                       extra=install_extras(), book="installation",
+                       from_line=f'<p class="pc-from">Dismantling <b>RM{PRICES["Dismantling"][0][1]}</b>/unit · Installation from <b>RM{PRICES["Installation"][0][1]}</b></p>',
+                       suffix={f"Dismantling – {k}": '<small class="per">/unit</small>' for k, _ in PRICES["Dismantling"]})
     others = "".join(f'<li><a href="aircond-services.html#{s[0]}">{ic(s[1])}<span>{s[2]}</span></a></li>' for s in SERVICES if not s[6])
     pfaq = [FAQ_HOME[0], FAQ_HOME[1], FAQ_MORE["Pricing & installation"][0], FAQ_MORE["Pricing & installation"][1]]
     body = page_hero("Aircond service prices in KL &amp; Selangor", "Simple, upfront pricing. Chemical wash from RM85 and installation from RM195 per unit.", "Pricing", "pricing.html")
@@ -776,11 +808,12 @@ def pricing():
     body += f"""<section class="band soft"><div class="wrap">
 <div class="head center rv"><span class="kicker">{ic("tag")} Price list</span><h2>Clear prices, no surprises</h2><p>All prices are per unit, in Ringgit Malaysia. You confirm the final quotation before we start.</p></div>
 <div class="pgrid">{wash}{inst}</div>
-<div class="pmore rv"><div><h3>Other aircond services</h3><p>Repair, gas top up, overhaul and commercial work depend on the unit and the fault, so we quote these after a quick look. WhatsApp a photo for a free quotation.</p>
+<div class="pmore rv"><div><h3>Other aircond services</h3><p>Chemical overhaul, cassette units and commercial work depend on the unit, so we quote these after a quick look. WhatsApp a photo for a free quotation.</p>
 <a class="btn btn-navy" href="{wa('Hi QHC, I would like a quotation. Service needed: ')}" target="_blank" rel="noopener">{ic("wa")}Get a free quotation</a></div>
 <ul class="plist">{others}</ul></div>
 </div></section>
-<section class="band"><div class="wrap faq-wrap">
+{repair_list()}
+<section class="band soft"><div class="wrap faq-wrap">
 <div class="faq-aside rv"><div class="head"><span class="kicker">{ic("chat")} Pricing FAQ</span><h2>About our prices</h2><p>Need a price for several units? Send us the quantity and we will quote it on WhatsApp.</p></div></div>
 <div class="acc rv d1">{acc(pfaq)}</div></div></section>"""
     body += cta_band("Book at these prices today", "WhatsApp your unit type and quantity. We reply with the earliest slot.")
