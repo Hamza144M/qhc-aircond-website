@@ -710,3 +710,36 @@ a.gbadge:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .pc-extras li svg{width:18px;height:18px;flex:none;color:#13853F;stroke-width:2.6}
 .pc-opt li svg{color:var(--sky)}
 .pc-opt li b{margin-left:auto;font-family:var(--font-d);color:var(--navy)}
+/* ---------- promotions animation ---------- */
+.promo{animation:promoGlow 3.2s ease-in-out infinite}
+@keyframes promoGlow{0%,100%{box-shadow:0 30px 60px -36px rgba(10,41,88,.8),0 0 0 0 rgba(251,171,4,0)}50%{box-shadow:0 30px 60px -36px rgba(10,41,88,.8),0 0 0 6px rgba(251,171,4,.22),0 0 34px 4px rgba(251,171,4,.25)}}
+.promo+.promo{animation-delay:1.6s}
+.promo::before{animation:orb 8s ease-in-out infinite alternate}
+@keyframes orb{to{transform:translate(-70px,60px) scale(1.25)}}
+.promo::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);transform:translateX(-120%);animation:promoShine 5.5s ease-in-out 1.5s infinite}
+.promo+.promo::after{animation-delay:3.5s}
+@keyframes promoShine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+.promo-tag{animation:tagPulse 2s ease-in-out infinite}
+@keyframes tagPulse{50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(251,171,4,.18)}}
+.promo-tag svg{transform-origin:50% 90%;animation:flicker 1.3s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.15)}}
+.promo-price b{display:inline-block;transform-origin:left 80%}
+.promo.in .promo-price b{animation:pricePop .8s cubic-bezier(.34,1.56,.64,1) .25s both,priceBeat 3s ease-in-out 1.6s infinite}
+@keyframes pricePop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes priceBeat{0%,80%,100%{transform:none}88%{transform:scale(1.08)}}
+.js .promo:not(.in) .promo-list li{opacity:0}
+.promo.in .promo-list li{animation:liIn .55s cubic-bezier(.16,.84,.3,1) both}
+.promo.in .promo-list li svg{animation:tickPop .45s cubic-bezier(.34,1.56,.64,1) both}
+.promo.in .promo-list li:nth-child(1),.promo.in .promo-list li:nth-child(1) svg{animation-delay:.45s}
+.promo.in .promo-list li:nth-child(2),.promo.in .promo-list li:nth-child(2) svg{animation-delay:.55s}
+.promo.in .promo-list li:nth-child(3),.promo.in .promo-list li:nth-child(3) svg{animation-delay:.65s}
+.promo.in .promo-list li:nth-child(4),.promo.in .promo-list li:nth-child(4) svg{animation-delay:.75s}
+.promo.in .promo-list li:nth-child(5),.promo.in .promo-list li:nth-child(5) svg{animation-delay:.85s}
+.promo.in .promo-list li:nth-child(6),.promo.in .promo-list li:nth-child(6) svg{animation-delay:.95s}
+.promo.in .promo-list li:nth-child(7),.promo.in .promo-list li:nth-child(7) svg{animation-delay:1.05s}
+@keyframes liIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes tickPop{from{transform:scale(0)}to{transform:none}}
+.promo .btn-wa{position:relative;overflow:hidden}
+.promo .btn-wa::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-120%);animation:btnshine 3.5s ease-in-out 2s infinite}
+.promo:hover{transform:translateY(-4px);transition:transform .3s}
+#promo .kicker svg{animation:flicker 1.3s ease-in-out infinite;transform-origin:50% 90%}
