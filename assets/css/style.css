@@ -682,3 +682,31 @@ a.gbadge:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 
 .hero::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C 360 100 720 10 1440 40 L1440 100 L0 100Z' fill='%23FBAB04'/%3E%3Cpath d='M0 80 C 380 108 760 22 1440 54 L1440 100 L0 100Z' fill='%230570CC'/%3E%3Cpath d='M0 90 C 400 112 800 40 1440 70 L1440 100 L0 100Z' fill='%23F4F7FC'/%3E%3C/svg%3E")}
 .trust{background:linear-gradient(transparent 86px,var(--soft) 86px)}
+/* ---------- promotions ---------- */
+.promo-wrap{padding:clamp(56px,7vw,88px) var(--gutter-r) clamp(8px,2vw,16px) var(--gutter);background:var(--soft)}
+.phero+.promo-wrap{background:#fff}
+.promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:860px){.promo-grid{grid-template-columns:1fr}}
+.promo{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:14px;padding:clamp(24px,3vw,36px);border-radius:var(--r-lg);background:linear-gradient(135deg,var(--navy) 0%,#0D3A80 65%,#0A5BB0 100%);color:#DCE7F2;box-shadow:0 30px 60px -36px rgba(10,41,88,.8);border:2px solid var(--amber)}
+.promo::before{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(251,171,4,.32),transparent 70%);z-index:-1}
+.promo-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--amber);color:var(--navy);font:800 13px var(--font-d);text-transform:uppercase;letter-spacing:.06em}
+.promo-tag svg{width:16px;height:16px}
+.promo h3{color:#fff;font-size:clamp(22px,2.4vw,28px)}
+.promo-price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.promo-price span{font:700 18px var(--font-d);color:#fff}
+.promo-price b{font:800 clamp(52px,6vw,76px)/1 var(--font-d);color:var(--amber);letter-spacing:-.03em}
+.promo-price small{font:700 15px var(--font-d);color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.promo-list{list-style:none;margin:0;padding:18px;display:grid;gap:10px;border-radius:var(--r);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);flex:1;align-content:start}
+.promo-list li{display:flex;gap:12px;align-items:center;color:#fff;font-weight:600;font-size:15.5px}
+.promo-list svg{width:22px;height:22px;flex:none;padding:3px;border-radius:50%;background:var(--wa);color:#fff;stroke-width:3}
+.promo-hc{display:flex;align-items:center;gap:8px;font-weight:600;color:#fff;font-size:15px}
+.promo-hc svg{width:20px;height:20px;color:var(--amber);flex:none}
+.promo .btn-wa{align-self:flex-start}
+/* installation inclusions on the price card */
+.pc-extras{display:grid;gap:8px;padding:16px;border-radius:var(--r);background:var(--sky-soft)}
+.pc-extras h3{font-size:15px;color:var(--navy)}
+.pc-extras ul{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:6px}
+.pc-extras li{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
+.pc-extras li svg{width:18px;height:18px;flex:none;color:#13853F;stroke-width:2.6}
+.pc-opt li svg{color:var(--sky)}
+.pc-opt li b{margin-left:auto;font-family:var(--font-d);color:var(--navy)}

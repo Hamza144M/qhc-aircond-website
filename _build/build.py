@@ -35,6 +35,8 @@ P = {
  "fbo": '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H7v3.5h2V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>',
  "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
  "pin": '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ "plus": '<path d="M12 5v14M5 12h14"/>',
+ "fire": '<path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.4-5.6-4-8.2-.6 2-1.8 3-3 3.4.4-3.2-1-6.4-3.6-8.4.2 3.6-1.8 5.6-3.2 7.8C4.4 11.6 5 13.4 5 15.2 5 19.2 8 22 12 22z"/>',
  "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  "checkc": '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/>',
  "star": '<path fill="currentColor" stroke="none" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/>',
@@ -124,11 +126,11 @@ SERVICES = [
  ("aircond-service", "fan", "Aircond Service", "General servicing that cleans the filters, panels and drain and checks every part, so your unit keeps cooling well.", "home", "", "",
   ["Filter and front panel wash", "Indoor coil spray clean", "Drain pipe flush", "Gas pressure check", "Fan motor and PCB check", "Test run and report"]),
  ("chemical-wash", "wash", "Chemical Wash", "Indoor unit dismantled and the coil, blower and drain tray chemically cleaned. Colder air, lower bills, no bad smell.", "home", "Most booked", "From RM85",
-  ["Indoor unit dismantled", "Coil chemically cleaned", "Blower wheel washed", "Drain tray and pipe cleared", "Filters and panels washed", "Performance check after"]),
+  ["Chemical wash, indoor to outdoor", "FREE gas top-up, 20 PSI", "Additional gas RM1 per PSI", "Drain tray and pipe checked", "Filters and panels washed", "Cooling performance check"]),
  ("chemical-overhaul", "overhaul", "Chemical Overhaul", "The deepest clean: the indoor unit is taken down and fully stripped so every part is washed, inside and out.", "home", "", "",
   ["Unit taken off the wall", "Full strip down", "Coil, blower and casing soaked", "Mould and slime removed", "Reassembled and remounted", "Best for very dirty or smelly units"]),
  ("installation", "install", "Aircond Installation", "New wall-mounted and cassette units installed with neat piping, proper brackets and a full test run before we leave.", "home", "", "From RM195",
-  ["1.0HP to 3.0HP units", "Wall-mounted and cassette", "Copper piping with insulation", "Bracket and outdoor unit mounting", "Drainage routing and test", "Full test run and handover"]),
+  ["FREE 8ft copper pipe", "FREE 8ft electrical wiring", "FREE 8ft PVC drain pipe", "Optional outdoor bracket RM60", "1.0HP to 3.0HP, wall-mounted and cassette", "Full test run and handover"]),
  ("relocation", "move", "Aircond Relocation", "Moving house or renovating? We dismantle, pump down the gas safely and reinstall your unit at the new spot.", "home", "", "",
   ["Gas pumped down safely", "Indoor and outdoor units removed", "New piping where needed", "Reinstalled at new location", "Leak and pressure test", "Old wall holes tidied"]),
  ("repair", "repair", "Aircond Repair", "Not cold, noisy or not switching on? We find the fault and fix it, and you approve the price before any part is replaced.", "home", "", "",
@@ -158,9 +160,23 @@ SVC_HOME = [s for s in SERVICES if s[4] == "home"]
 SVC_COMM = [s for s in SERVICES if s[4] == "comm"]
 
 PRICES = {  # exact prices from the client (RM)
- "Chemical Wash": [("Wall Mounted", 85), ("Cassette", 170)],
+ "Chemical Wash": [("Wall Mounted (all HP)", 85), ("Cassette", 170)],
  "Installation": [("1.0HP", 195), ("1.5HP", 195), ("2.0HP", 250), ("2.5HP", 250), ("3.0HP", 280)],
 }
+
+INSTALL_FREE = ["8ft Copper Pipe", "8ft Electrical Wiring", "8ft PVC Drain Pipe"]  # free installation materials
+INSTALL_OPTIONAL = [("Outdoor Bracket", 60)]
+
+PROMOS = [  # promotions, wording from the client (Dec 2026)
+ {"key": "wash", "title": "Aircond Chemical Wash Promotion", "price": 85, "unit": "per unit, all HP",
+  "items": ["Chemical Wash (Indoor to Outdoor)", "FREE Gas Top-Up – 20 PSI", "Additional Gas: RM1 per PSI",
+            "Indoor &amp; Outdoor Cleaning", "Drainage Checking", "Cooling Performance Checking"],
+  "tagline": "No hidden charges! Honest Pricing | Quality Workmanship", "book": "RM85 chemical wash promotion"},
+ {"key": "service", "title": "Aircond Service Promotion", "price": 250, "unit": "per unit, all HP",
+  "items": ["Overall Aircond Service", "Chemical Wash (Indoor to Outdoor)", "Indoor &amp; Outdoor Cleaning", "FREE Gas Top-Up",
+            "Drainage Checking", "Electrical Checking", "Cooling Performance Checking"],
+  "tagline": "No hidden charges! Honest Pricing – No Surprise Charges!", "book": "RM250 aircond service promotion"},
+]
 
 WHY = [
  ("tech", "Professional Technicians", "Trained, experienced aircond technicians who explain the problem before they fix it."),
@@ -181,8 +197,8 @@ STEPS = [
 ]
 
 FAQ_HOME = [
- ("How much is aircond chemical wash in KL?", "Our aircond chemical wash is RM85 for a wall-mounted unit and RM170 for a cassette unit, in Kuala Lumpur and Selangor. Send us your unit type and quantity on WhatsApp to book."),
- ("How much is aircond installation?", "Aircond installation is RM195 for 1.0HP and 1.5HP, RM250 for 2.0HP and 2.5HP, and RM280 for 3.0HP units. Your quotation confirms any materials such as extra piping before we start."),
+ ("How much is aircond chemical wash in KL?", "Our chemical wash promotion is RM85 per wall-mounted unit, for all HP, in Kuala Lumpur and Selangor. It covers indoor and outdoor cleaning, drainage and cooling checks, and a FREE gas top-up of 20 PSI; additional gas is RM1 per PSI. Cassette units are RM170. No hidden charges."),
+ ("How much is aircond installation?", "Aircond installation is RM195 for 1.0HP and 1.5HP, RM250 for 2.0HP and 2.5HP, and RM280 for 3.0HP units. Every installation includes FREE installation materials: 8ft copper pipe, 8ft electrical wiring and 8ft PVC drain pipe. An outdoor bracket is optional at RM60. Longer piping is confirmed in your quotation before we start."),
  ("Do you service VRV and VRF systems?", "Yes. We service, troubleshoot and maintain VRV and VRF systems for offices, factories, hotels, schools and other commercial buildings across KL and Selangor."),
  ("Do you provide same day service?", "Yes, same-day aircond service is available in most parts of Kuala Lumpur and Selangor, subject to technician availability. WhatsApp us early in the day for the best chance of a same-day slot."),
  ("Do you provide warranty?", "Yes. Warranty is available on our installation and repair work, and new units also carry the manufacturer's warranty. Your quotation states exactly what is covered."),
@@ -196,7 +212,7 @@ FAQ_MORE = {
   ("Why is my aircond not cold?", "Usually a dirty coil, clogged filter or low gas. We check pressure, airflow and components, then recommend a wash, gas top up or repair and tell you the price first."),
  ],
  "Pricing & installation": [
-  ("What do your prices include?", "Prices are per unit. Chemical wash covers dismantling, chemical cleaning of the coil, blower and drain tray, and a test run. Installation prices are for a standard installation; materials and any extra work, such as longer piping, are confirmed in your quotation before we start."),
+  ("What do your prices include?", "Prices are per unit. Chemical wash covers the indoor and outdoor unit, drainage checking, a cooling performance check and a FREE 20 PSI gas top-up (additional gas RM1 per PSI). Installation prices are for a standard installation; materials and any extra work, such as longer piping, are confirmed in your quotation before we start."),
   ("How long does installation take?", "A standard wall-mounted unit usually takes 2 to 4 hours, including bracket, piping, drainage and a test run. Longer piping runs or multiple units take longer, and we will tell you the expected time before we start."),
   ("Can you relocate my aircond when I move house?", "Yes. We pump down the gas, remove the indoor and outdoor units safely and reinstall them at your new location or a new spot in the same home."),
  ],
@@ -476,6 +492,24 @@ def sec_commercial():
 <div class="comm-media rv d1">{pic("job-cassette-store", "QHC technician servicing a ceiling cassette aircond in a retail store", "(min-width:960px) 40vw, 92vw")}</div>
 </div></section>"""
 
+def promo_card(pr, i):
+    ticks = "".join(f"<li>{ic('check')}<span>{t}</span></li>" for t in pr["items"])
+    msg = f"Hi QHC, I would like to book the {pr['book']}. Number of units / HP: "
+    return f"""<article class="promo rv d{i}" id="promo-{pr['key']}">
+<span class="promo-tag">{ic("fire")} Promotion</span>
+<h3>{pr["title"]}</h3>
+<p class="promo-price"><span>Only</span><b>RM{pr["price"]}</b><small>{pr["unit"]}</small></p>
+<ul class="promo-list">{ticks}</ul>
+<p class="promo-hc">{ic("shield")}{pr["tagline"]}</p>
+<a class="btn btn-wa" href="{wa(msg)}" target="_blank" rel="noopener">{ic("wa")}Book on WhatsApp</a>
+</article>"""
+
+def promo_band():
+    cards = "".join(promo_card(pr, i) for i, pr in enumerate(PROMOS))
+    return f"""<section class="promo-wrap" id="promo"><div class="wrap">
+<div class="head center rv"><span class="kicker">{ic("fire")} Promotions</span><h2>Aircond promotions, all HP</h2><p>One fixed price per unit. No hidden charges.</p></div>
+<div class="promo-grid">{cards}</div></div></section>"""
+
 def sec_why():
     cards = "".join(f'<div class="glass why-card rv d{i % 4}"><div class="ic">{ic(icn)}</div><h3>{t}</h3><p>{d}</p></div>' for i, (icn, t, d) in enumerate(WHY))
     return f"""<section class="band soft why-l"><div class="wrap">
@@ -657,7 +691,7 @@ def home():
 <div class="trust-item"><span class="ic">{ic("vrv")}</span><div><b>VRV / VRF Experts</b><small>Commercial systems</small></div></div>
 <div class="trust-item"><span class="ic">{ic("id")}</span><div><b>SSM Registered</b><small>{SSM}</small></div></div>
 </div></section>"""
-    body = hero + sec_why() + sec_services() + sec_commercial() + sec_areas() + sec_gallery() + sec_reviews() + sec_faq() + sec_contact()
+    body = hero + promo_band() + sec_why() + sec_services() + sec_commercial() + sec_areas() + sec_gallery() + sec_reviews() + sec_faq() + sec_contact()
     return ("index.html", "Aircond Service Kuala Lumpur & Selangor | From RM85 | QHC",
             f"Aircond service in Kuala Lumpur & Selangor: chemical wash from RM{wash_from}, installation from RM{inst_from}, repair, gas top up and VRV/VRF service. WhatsApp +60 11-2119 4462.",
             body, [business_schema(), website_schema(), faq_schema(FAQ_HOME)])
@@ -703,6 +737,7 @@ def aircond():
     sg = "".join(f'<div class="sign glass rv">{ic(i)}<div><b>{t}</b><span>{d}</span></div></div>' for i, t, d in signs)
     jump = "".join(f'<a class="chip" href="#{s[0]}">{s[2]}</a>' for s in SERVICES)
     body = page_hero("Aircond services in Kuala Lumpur &amp; Selangor", "Service, chemical wash, overhaul, installation, relocation, repair, gas top up and VRV/VRF maintenance for every major brand.", "Aircond Services", "aircond-services.html", ("pricing.html", "View Pricing"))
+    body += promo_band()
     body += f'<section class="band"><div class="wrap"><div class="head rv"><span class="kicker">{ic("fan")} Home &amp; residential</span><h2>Aircond service, repair &amp; installation</h2><p>Every job ends with a test run in front of you.</p></div>'
     body += f'<nav class="chips jump rv" aria-label="Jump to a service">{jump}</nav>'
     body += f'<div class="grid" style="gap:18px">{"".join(detail(s) for s in SVC_HOME)}</div></div></section>'
@@ -715,22 +750,29 @@ def aircond():
             "Aircond service, chemical wash, chemical overhaul, installation, relocation, repair, gas top up, water leakage repair and VRV/VRF service in Kuala Lumpur & Selangor.",
             body, [business_schema(), crumb_schema("aircond-services.html", "Aircond Services")])
 
-def price_table(title, icon, rows, note, label, kicker, featured=False):
+def install_extras():
+    free = "".join(f"<li>{ic('check')}<span>{t}</span></li>" for t in INSTALL_FREE)
+    opt = "".join(f"<li>{ic('plus')}<span>{t}</span><b>RM{v}</b></li>" for t, v in INSTALL_OPTIONAL)
+    return f"""<div class="pc-extras"><h3>FREE installation materials</h3><ul class="pc-free">{free}</ul>
+<h3>Optional</h3><ul class="pc-opt">{opt}</ul></div>"""
+
+def price_table(title, icon, rows, note, label, kicker, featured=False, extra=""):
     trs = "".join(f'<tr><th scope="row">{k}</th><td><span class="rm">RM</span>{v}</td></tr>' for k, v in rows)
     return f"""<article class="pcard{' feat' if featured else ''} rv"><div class="pc-top"><div class="ic">{ic(icon)}</div><div><small>{kicker}</small><h2>{title}</h2></div></div>
 <p class="pc-from">From <b>RM{min(v for _, v in rows)}</b> per unit</p>
 <table class="ptable"><caption class="sr">{title} prices</caption><thead><tr><th scope="col">{label}</th><th scope="col">Price</th></tr></thead><tbody>{trs}</tbody></table>
-<p class="pc-note">{note}</p>
+<p class="pc-note">{note}</p>{extra}
 <a class="btn btn-wa" href="{wa(f'Hi QHC, I would like to book {title.lower()}. Unit type / HP: ')}" target="_blank" rel="noopener">{ic("wa")}Book {title.lower()}</a></article>"""
 
 def pricing():
     wash = price_table("Chemical Wash", "wash", PRICES["Chemical Wash"],
-                       "Indoor unit dismantled; coil, blower wheel, drain tray, filters and panels chemically cleaned, then tested.", "Unit type", "Deep clean", True)
+                       "Indoor to outdoor chemical wash, drainage and cooling checks, plus a FREE 20 PSI gas top-up. Additional gas RM1 per PSI. No hidden charges.", "Unit type", "Deep clean", True)
     inst = price_table("Installation", "install", PRICES["Installation"],
-                       "Standard installation per unit, with a full test run. Materials and any extra work, such as longer piping, are confirmed in your quotation.", "Horsepower", "New units")
+                       "Standard installation per unit, with a full test run. Longer piping or extra work is confirmed in your quotation.", "Horsepower", "New units", extra=install_extras())
     others = "".join(f'<li><a href="aircond-services.html#{s[0]}">{ic(s[1])}<span>{s[2]}</span></a></li>' for s in SERVICES if not s[6])
     pfaq = [FAQ_HOME[0], FAQ_HOME[1], FAQ_MORE["Pricing & installation"][0], FAQ_MORE["Pricing & installation"][1]]
     body = page_hero("Aircond service prices in KL &amp; Selangor", "Simple, upfront pricing. Chemical wash from RM85 and installation from RM195 per unit.", "Pricing", "pricing.html")
+    body += promo_band()
     body += f"""<section class="band soft"><div class="wrap">
 <div class="head center rv"><span class="kicker">{ic("tag")} Price list</span><h2>Clear prices, no surprises</h2><p>All prices are per unit, in Ringgit Malaysia. You confirm the final quotation before we start.</p></div>
 <div class="pgrid">{wash}{inst}</div>
